@@ -223,6 +223,21 @@ ending in `_one` is the text for a count of 1, for languages that have one
 any count. To add a language, add it to `i18n/languages.json` and write
 its file.
 
+## License
+
+[GPLNC-1.0](LICENSE): the [GNU GPL, version 3](docs/GPL-3.0.txt), plus the
+[No-Claude Clause](https://github.com/CodeOfMe/GPLNC), which grants no right
+to Anthropic, its models or its products. Anyone else may use, study, change
+and share the code; a version that is distributed comes with its source,
+under the same license. It covers every version, 1.0 included.
+
+What others made keeps its own terms, and is not covered: libjbc
+(`common/libjbc/`) and the Nix recipes of the toolchain
+(`build/openorbis/oo_nixos/`); the OpenOrbis toolchain (GPL-3.0), Mbed TLS
+(Apache-2.0) and Mozilla's root certificates (MPL-2.0), which the build
+takes from outside; and the recitations, which are their reciters' and
+publishers'.
+
 ## Credits
 
 - Recitations: [mp3quran.net](https://mp3quran.net),
