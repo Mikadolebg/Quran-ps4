@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0075c5">
+<title>Quran</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.4 .08 .8 .8'%3E%3Crect x='-.4' y='.08' width='.8' height='.8' rx='.16' fill='%230075c5'/%3E%3Cpath d='M-.25 .47L.19 .69M.25 .47L-.19 .69' stroke='%23d4a63a' stroke-width='.045'/%3E%3Cpath d='M0 .315L-.315 .255V.525L0 .585L.315 .525V.255z' fill='%231f7a5a'/%3E%3Cpath d='M0 .3L-.29 .245V.505L0 .56L.29 .505V.245z' fill='%23f6f1e4'/%3E%3C/svg%3E">
+<style>
+/* The app's Daylight theme (app/theme.c): a blue band over a very light
+   blue page, navy text, orange marks. */
+:root {
+  --band: #0075c5;
+  --band-text: #ffffff;
+  --band-text-2: #cfe5f7;
+  --bg: #f7fbff;
+  --bg-deep: #e6eff8;
+  --card: #ffffff;
+  --text: #002159;
+  --text-2: #5f6b7b;
+  --off: #8793a3; /* a mark that is off: 3:1 on the card */
+  --accent: #0075c5;
+  --accent-hi: #0a86d8;
+  --orange: #f5a200;
+  --track: #d8e4f1;
+  --button: #eaf2fb;
+  --button-hi: #d8e4f1;
+  --good: #1e9e5a;
+  --error: #d63a3a;
+  --radius: 16px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%) fixed;
+  color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, output { font: inherit; color: inherit; }
+button {
+  border: 0;
+  background: var(--button);
+  border-radius: 12px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button:hover { background: var(--button-hi); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+[hidden] { display: none !important; }
+
+/* The band: the app's icon and name, the link to the console, and the
+   playback settings. Narrow, the link takes the tagline's place. */
+.band {
+  background: var(--band);
+  color: var(--band-text);
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+}
+.band-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "logo title link gear" "logo tagline link gear";
+  align-items: center;
+  column-gap: 12px;
+}
+.brand-text { display: contents; }
+/* The app's icon: an open book on its stand. */
+.logo { grid-area: logo; width: 63px; height: 56px; }
+h1 { grid-area: title; align-self: end; font-size: 1.35rem; margin: 0; line-height: 1.2; }
+.tagline { grid-area: tagline; align-self: start; margin: 0; color: var(--band-text-2); font-size: .9rem; }
+.link { grid-area: link; display: inline-flex; align-items: center; gap: 8px; color: var(--band-text-2); font-size: .9rem; min-width: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); flex: none; }
+.link.on .dot { background: #7fe0a8; }
+.gear { grid-area: gear; background: transparent; color: var(--band-text); border-radius: 50%; padding: 0; }
+.gear:hover { background: rgba(255, 255, 255, .16); }
+@media (max-width: 560px) {
+  .band-inner { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "logo title gear" "logo link gear"; }
+  .logo { width: 50px; height: 44px; }
+  .tagline { display: none; }
+  .link { align-self: start; font-size: .85rem; }
+}
+
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+}
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(0, 33, 89, .12); }
+.eyebrow { margin: 0 0 4px; color: var(--accent); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.eyebrow.waiting { color: #b87800; }
+/* The surah's name, and its Arabic name at the other edge. */
+.title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 16px; }
+.now h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; overflow-wrap: anywhere; }
+.arabic { margin: 0; font-size: 1.9rem; line-height: 1.4; color: var(--accent); }
+.sub { margin: 6px 0 0; overflow-wrap: anywhere; }
+.detail { margin: 2px 0 0; color: var(--text-2); font-size: .9rem; overflow-wrap: anywhere; }
+.time { display: flex; align-items: center; gap: 12px; margin: 20px 0 8px; font-variant-numeric: tabular-nums; color: var(--text-2); font-size: .9rem; }
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; background: transparent; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), var(--track) var(--fill, 0%)); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), var(--track) var(--fill, 0%)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--accent); margin-top: -7px; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--accent); }
+input[type=range]:disabled { opacity: .4; }
+/* Media controls and sliders keep reading left to right in Arabic too. */
+.controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 4px; direction: ltr; }
+.time, .volume { direction: ltr; }
+.controls .jump { font-variant-numeric: tabular-nums; font-weight: 600; padding: 0 10px; }
+.controls .main { width: 72px; height: 72px; border-radius: 50%; background: var(--accent); color: var(--band-text); padding: 0; }
+.controls .main:hover { background: var(--accent-hi); }
+.controls .main svg { width: 32px; height: 32px; }
+.levels { display: grid; gap: 16px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--track); }
+.field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 4px; }
+.field-label { color: var(--text-2); font-size: .9rem; margin: 0; }
+.field-head output { color: var(--text-2); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.volume { display: flex; align-items: center; gap: 8px; }
+.round { border-radius: 50%; padding: 0; }
+.stop { width: 100%; }
+.error { margin: 16px 0 0; color: var(--error); }
+
+/* Choices side by side, one of them on. */
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--bg-deep); border-radius: 12px; padding: 4px; }
+.segmented.pairs { grid-template-columns: repeat(2, 1fr); }
+.segmented button { background: transparent; min-height: 44px; padding: 4px 8px; line-height: 1.2; }
+.segmented button:hover { background: var(--button-hi); }
+.segmented button[aria-checked=true] { background: var(--accent); color: var(--band-text); }
+
+/* The playback settings: a sheet over the page, at the bottom on a phone. */
+.settings {
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  background: var(--card);
+  width: min(480px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(760px, calc(100% - 32px));
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0, 33, 89, .28);
+}
+.settings[open] { display: flex; flex-direction: column; }
+.settings::backdrop { background: rgba(0, 20, 50, .45); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--track); }
+[dir=rtl] .sheet-head { padding: 8px 20px 8px 8px; }
+.sheet-head h2 { margin: 0; font-size: 1.2rem; }
+.sheet-head button { background: transparent; border-radius: 50%; padding: 0; color: var(--text-2); }
+.sheet-head button:hover { background: var(--button); color: var(--text); }
+.options { overflow-y: auto; padding: 0 20px max(12px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+.option { padding: 14px 0; border-bottom: 1px solid var(--bg-deep); }
+.option:last-child { border-bottom: 0; }
+.option.inline { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.option-text { min-width: 0; flex: 1 1 8em; }
+.option-text.long { flex-basis: 14em; }
+.option-label { display: block; margin: 0; font-weight: 600; }
+.option-help { display: block; margin: 2px 0 0; color: var(--text-2); font-size: .85rem; }
+.option .segmented { margin-top: 10px; }
+label.option { cursor: pointer; }
+/* A switch: a checkbox drawn as one. */
+.switch { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: var(--off); cursor: pointer; }
+.switch::before { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.switch:checked { background: var(--accent); }
+.switch:checked::before { inset-inline-start: 23px; }
+.switch:disabled { opacity: .4; cursor: default; }
+/* A value with − and + on each side. */
+.stepper { display: inline-flex; align-items: center; gap: 2px; flex: none; margin-left: auto; background: var(--bg-deep); border-radius: 12px; padding: 2px; direction: ltr; }
+[dir=rtl] .stepper { margin-left: 0; margin-right: auto; }
+.stepper button { min-width: 44px; min-height: 44px; padding: 0; background: transparent; border-radius: 10px; }
+.stepper output { min-width: 5.6em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; unicode-bidi: plaintext; }
+@media (max-width: 560px) {
+  .settings { width: 100%; max-height: 88vh; max-height: 88dvh; margin: auto 0 0; border-radius: var(--radius) var(--radius) 0 0; }
+}
+
+/* The app's lists, beside the player on a wide screen (status.advanced). */
+body.advanced .band-inner, body.advanced main { max-width: 1180px; }
+body.advanced main { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) {
+  body.advanced main { grid-template-columns: minmax(320px, 400px) 1fr; }
+  body.advanced .now { position: sticky; top: 16px; }
+}
+.library { padding: 0; overflow: hidden; container-type: inline-size; }
+.tabs { display: flex; gap: 4px; padding: 12px 12px 0; border-bottom: 1px solid var(--track); overflow-x: auto; scrollbar-width: thin; }
+/* Each tab as wide as its name: too narrow for them all, the bar scrolls. */
+.tabs button { flex: none; background: transparent; border-radius: 12px 12px 0 0; min-height: 44px; font-weight: 600; color: var(--text-2); border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs button:hover { background: var(--bg); }
+.tabs button[aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); }
+.list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 16px; border-bottom: 1px solid var(--track); }
+.list-head .heading { min-width: 0; }
+.list-head .heading strong { display: block; overflow-wrap: anywhere; }
+.list-head .heading span { color: var(--text-2); font-size: .9rem; }
+.list-head .search { flex: 1 1 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--track); border-radius: 10px; font: inherit; color: var(--text); background: var(--bg); }
+.list-head .search:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools button { min-height: 44px; }
+select { font: inherit; color: inherit; min-height: 44px; max-width: 100%; border-radius: 10px; border: 1px solid var(--track); background: var(--card); padding: 0 8px; }
+/* A choice with its name before it. */
+.pick { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; color: var(--text-2); font-size: .9rem; }
+.pick select { font-size: 1rem; color: var(--text); }
+
+/* A row: its names and its line below (the play button, which covers the
+   row), its size, its Arabic name, its file's mark, its star. The columns
+   are the list's, so that the Arabic names, the marks and the stars line
+   up from row to row whatever each row holds. */
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto fit-content(36%) 44px 44px;
+  padding-inline-end: 4px;
+  max-height: calc(100vh - 300px);
+  overflow-y: auto;
+}
+@media (max-width: 899px) { .rows { max-height: none; } }
+.row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; position: relative; border-bottom: 1px solid var(--bg-deep); }
+@supports not (grid-template-columns: subgrid) {
+  .row { grid-template-columns: minmax(0, 1fr) auto 7.5em 44px 44px; }
+}
+/* The end of a list's first part: a line in the middle of a gap, a break
+   that shows while the list scrolls. */
+.row.split { margin-bottom: 34px; border-bottom-color: transparent; }
+.row.split::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: -19px; height: 2px; background: var(--track); pointer-events: none; }
+/* Over the favourite reciters: their caption, a star and a line. */
+.rows .section { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 14px 16px 6px; color: var(--text-2); font-size: .85rem; font-weight: 600; }
+.rows .section svg { width: 18px; height: 18px; flex: none; fill: var(--orange); }
+.rows .section::after { content: ""; flex: 1; height: 1px; background: var(--track); }
+.row .main { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; min-height: 60px; padding: 8px; padding-inline-start: 16px; gap: 0; text-align: start; background: transparent; border-radius: 0; }
+/* The play button takes the whole row: a click on a name plays. */
+.row .main::after { content: ""; position: absolute; inset: 0; }
+.row .main:hover, .row .main:disabled:hover { background: transparent; }
+.row .main:disabled { opacity: 1; }
+.row .main:focus-visible { outline: none; }
+.row .main:focus-visible::after { outline: 3px solid var(--orange); outline-offset: -3px; }
+.row .name, .row .below { max-width: 100%; overflow-wrap: anywhere; }
+.row .headline { align-self: stretch; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
+.row .ar-inline { display: none; }
+.row .below { color: var(--text-2); font-size: .85rem; }
+.row.current .name, .row.chosen .name { color: var(--accent); font-weight: 600; }
+.row.missing .name, .row.missing .ar { color: var(--text-2); }
+.row .note { grid-area: 1 / 2; justify-self: end; display: inline-flex; align-items: center; gap: 2px; padding-inline: 4px 12px; color: var(--text-2); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row .note.failed { color: var(--error); }
+.row .ar { grid-area: 1 / 3; justify-self: end; padding-inline-end: 8px; color: var(--text-2); font-size: 1.125rem; line-height: 1.5; }
+.row .slot { grid-area: 1 / 4; }
+.row .star { grid-area: 1 / 5; }
+.row .icon, .row .slot { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: transparent; color: var(--off); }
+.row .star[aria-pressed=true] { color: var(--orange); }
+/* Only where a pointer hovers: a tap leaves no hover behind on a phone. */
+@media (hover: hover) {
+  .row:not(.missing):hover { background: var(--bg); }
+  .row button.icon:hover { background: var(--button); color: var(--text); }
+  .row .star[aria-pressed=true]:hover { color: var(--orange); }
+}
+.row .slot.failed { color: var(--error); }
+.row .note .icon { color: var(--error); }
+.row .slot svg { width: 26px; height: 26px; }
+.ring-back { fill: none; stroke: var(--track); stroke-width: 2.5; }
+.ring { fill: none; stroke: var(--good); stroke-width: 2.5; transform: rotate(-90deg); transform-origin: 12px 12px; }
+.ring-stop { fill: var(--text-2); }
+.whole { fill: var(--good); }
+/* Narrow, the Arabic name ends the line of the name and the size goes
+   below the line under it, both against the file's mark: the line under
+   the name takes the whole width. */
+@container (max-width: 520px) {
+  .row { grid-template-rows: auto auto; }
+  .row .main { padding-inline-end: 8px; }
+  .row .ar { display: none; }
+  /* At the end of the line even alone on it; its own direction is the
+     Arabic's, so the margin follows the page's. */
+  .row .ar-inline { display: block; margin-left: auto; color: var(--text-2); font-size: 1.125rem; line-height: 1.4; }
+  [dir=rtl] .row .ar-inline { margin-left: 0; margin-right: auto; }
+  .row .note { grid-area: 2 / 1; padding-block: 0 8px; padding-inline: 16px 8px; margin-top: -6px; }
+  .row .note:empty { display: none; }
+  .row .slot, .row .star { grid-row: 1 / 3; }
+  @supports not (grid-template-columns: subgrid) {
+    .row { grid-template-columns: minmax(0, 1fr) 0 0 44px 44px; }
+  }
+}
+.empty { padding: 32px 16px; text-align: center; color: var(--text-2); }
+.empty strong { display: block; color: var(--text); font-size: 1.1rem; margin-bottom: 4px; }
+@media (max-width: 420px) {
+  .now { padding: 16px; }
+  .controls { gap: 6px; }
+  .controls .jump { padding: 0 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color .15s; }
+  .switch, .switch::before { transition: background-color .15s, inset-inline-start .15s; }
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="band-inner">
+    <svg class="logo" viewBox="-.36 .1 .72 .64" aria-hidden="true">
+      <circle cy=".42" r=".3" fill="#ffffff" fill-opacity=".16"/>
+      <path d="M-.25 .47L.19 .69M.25 .47L-.19 .69" stroke="#d4a63a" stroke-width=".036"/>
+      <path d="M0 .315L-.315 .255V.525L0 .585L.315 .525V.255z" fill="#1f7a5a"/>
+      <path d="M0 .3L-.29 .245V.505L0 .56L.29 .505V.245z" fill="#f6f1e4"/>
+      <path d="M.045 .325L.245 .287M.045 .359L.245 .321M.045 .393L.245 .355M.045 .427L.245 .389M.045 .461L.245 .423M.045 .495L.245 .457M-.045 .325L-.245 .287M-.045 .359L-.245 .321M-.045 .393L-.245 .355M-.045 .427L-.245 .389M-.045 .461L-.245 .423M-.045 .495L-.245 .457" stroke="#b8a886" stroke-width=".007"/>
+      <path d="M0 .3V.56" stroke="#c9bc9e" stroke-width=".006"/>
+    </svg>
+    <div class="brand-text">
+      <h1>Quran</h1>
+      <p class="tagline" data-i18n="page.tagline"></p>
+    </div>
+    <span class="link" id="link" role="status"><span class="dot" aria-hidden="true"></span><span id="link-text" data-i18n="page.connecting"></span></span>
+    <button class="gear" id="open-settings" aria-haspopup="dialog" data-i18n-label="page.settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19.11 9.32L21.95 9.77L21.95 14.23L19.11 14.68L18.92 15.14L20.61 17.46L17.46 20.61L15.14 18.92L14.68 19.11L14.23 21.95L9.77 21.95L9.32 19.11L8.86 18.92L6.54 20.61L3.39 17.46L5.08 15.14L4.89 14.68L2.05 14.23L2.05 9.77L4.89 9.32L5.08 8.86L3.39 6.54L6.54 3.39L8.86 5.08L9.32 4.89L9.77 2.05L14.23 2.05L14.68 4.89L15.14 5.08L17.46 3.39L20.61 6.54L18.92 8.86zM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="card now" aria-labelledby="now-title">
+    <p class="eyebrow" id="now-state" hidden></p>
+    <div class="title">
+      <!-- Isolated: "18. Al-Kahf" and a reciter's name read left to right
+           on an Arabic page too. -->
+      <h2><bdi id="now-title"></bdi></h2>
+      <p class="arabic" id="now-ar" lang="ar" dir="rtl" hidden></p>
+    </div>
+    <p class="sub"><bdi id="now-reciter"></bdi></p>
+    <p class="detail" id="now-detail" hidden></p>
+
+    <!-- Shown once a surah played: the play button plays it again. -->
+    <div id="transport" hidden>
+      <div class="time">
+        <span id="pos">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" data-i18n-label="page.position">
+        <span id="dur">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button id="prev" data-i18n-label="page.previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+        <button id="back" class="jump">−10</button>
+        <button id="toggle" class="main"><svg viewBox="0 0 24 24" id="toggle-icon"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="fwd" class="jump">+10</button>
+        <button id="next" data-i18n-label="page.next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+      </div>
+    </div>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <div class="levels">
+      <div>
+        <div class="field-head">
+          <p class="field-label" id="volume-label" data-i18n="page.volume"></p>
+          <output id="volume-out" for="volume"></output>
+        </div>
+        <div class="volume">
+          <button id="volume-down" class="round" data-i18n-label="page.volume_down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5z"/></svg></button>
+          <input type="range" id="volume" min="0" max="100" step="1" value="70" aria-labelledby="volume-label">
+          <button id="volume-up" class="round" data-i18n-label="page.volume_up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+        </div>
+      </div>
+      <button id="stop" class="stop" hidden data-i18n="page.stop"></button>
+    </div>
+  </section>
+
+  <!-- The app's lists, when the app gives them to the page (status.advanced). -->
+  <section class="card library" id="library" hidden>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" id="tab-surahs" data-tab="surahs" aria-controls="list" data-i18n="tab.surahs"></button>
+      <button role="tab" id="tab-reciters" data-tab="reciters" aria-controls="list" data-i18n="tab.reciters"></button>
+      <button role="tab" id="tab-favourites" data-tab="favourites" aria-controls="list" data-i18n="tab.favourites"></button>
+      <button role="tab" id="tab-downloads" data-tab="downloads" aria-controls="list" data-i18n="tab.downloads"></button>
+      <button role="tab" id="tab-recent" data-tab="recent" aria-controls="list" data-i18n="tab.recent"></button>
+    </div>
+    <div id="list" role="tabpanel">
+      <div class="list-head">
+        <div class="heading"><strong><bdi id="list-title"></bdi></strong><span id="list-info"></span></div>
+        <div class="tools">
+          <select id="riwaya" hidden data-i18n-label="page.readings"></select>
+          <!-- Before the order: "Show all, by surah". -->
+          <label class="pick" id="filter-pick" hidden>
+            <span data-i18n="page.show"></span>
+            <select id="filter">
+              <option value="0" data-i18n="filter.all"></option>
+              <option value="1" data-i18n="filter.downloaded"></option>
+              <option value="2" data-i18n="filter.not_downloaded"></option>
+            </select>
+          </label>
+          <select id="order" hidden data-i18n-label="page.order">
+            <option value="0" data-i18n="order.surah"></option>
+            <option value="1" data-i18n="order.reciter"></option>
+            <option value="2" data-i18n="order.added"></option>
+          </select>
+          <button id="download-all" hidden data-i18n="menu.download_all"></button>
+          <button id="cancel-all" hidden data-i18n="menu.cancel_all"></button>
+        </div>
+        <input type="search" id="search" class="search" hidden autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </div>
+      <div class="rows" id="rows" role="list"></div>
+      <div class="empty" id="empty" hidden><strong id="empty-title"></strong><span id="empty-how"></span></div>
+    </div>
+  </section>
+</main>
+
+<!-- The playback settings, as the app's Playback tab: each applies at
+     once, and changes made in the app show here as they happen. -->
+<dialog class="settings" id="settings" aria-labelledby="settings-title">
+  <div class="sheet-head">
+    <h2 id="settings-title" data-i18n="page.playback"></h2>
+    <button id="close-settings" data-i18n-label="page.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+  </div>
+  <div class="options">
+    <label class="option inline">
+      <span class="option-text">
+        <span class="option-label" data-i18n="page.resume_setting"></span>
+        <span class="option-help" id="resume-help" data-i18n="page.resume_setting_help"></span>
+      </span>
+      <input type="checkbox" role="switch" class="switch" id="resume" aria-describedby="resume-help">
+    </label>
+    <div class="option">
+      <p class="option-label" id="repeat-label" data-i18n="page.repeat"></p>
+      <p class="option-help" data-i18n="page.repeat_help"></p>
+      <div class="segmented" role="radiogroup" aria-labelledby="repeat-label">
+        <button role="radio" data-repeat="0" aria-checked="true" data-i18n="page.repeat_off"></button>
+        <button role="radio" data-repeat="1" aria-checked="false" data-i18n="page.repeat_track"></button>
+        <button role="radio" data-repeat="2" aria-checked="false" data-i18n="page.repeat_queue"></button>
+      </div>
+    </div>
+    <div class="option inline">
+      <span class="option-text"><span class="option-label" id="seek-back-label" data-i18n="page.seek_back"></span></span>
+      <div class="stepper" role="group" aria-labelledby="seek-back-label" data-setting="seek_back_s"></div>
+    </div>
+    <div class="option inline">
+      <span class="option-text"><span class="option-label" id="seek-forward-label" data-i18n="page.seek_forward"></span></span>
+      <div class="stepper" role="group" aria-labelledby="seek-forward-label" data-setting="seek_forward_s"></div>
+    </div>
+    <div class="option inline">
+      <span class="option-text long">
+        <span class="option-label" id="volume-step-label" data-i18n="page.volume_step"></span>
+        <span class="option-help" data-i18n="page.volume_step_help"></span>
+      </span>
+      <div class="stepper" role="group" aria-labelledby="volume-step-label" data-setting="volume_step"></div>
+    </div>
+    <div class="option">
+      <p class="option-label" id="scrub-label" data-i18n="page.scrub_sound"></p>
+      <p class="option-help" data-i18n="page.scrub_sound_help"></p>
+      <div class="segmented pairs" role="radiogroup" aria-labelledby="scrub-label">
+        <button role="radio" data-scrub="0" aria-checked="false" data-i18n="page.scrub_silence"></button>
+        <button role="radio" data-scrub="1" aria-checked="false" data-i18n="page.scrub_stream"></button>
+        <button role="radio" data-scrub="2" aria-checked="false" data-i18n="page.scrub_wind"></button>
+        <button role="radio" data-scrub="3" aria-checked="false" data-i18n="page.scrub_waves"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+const ICON_PAUSE = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+// What went wrong, by the status's error_site (common/protocol.h).
+const ERRORS = {
+  1: "page.error_open",
+  2: "page.error_format",
+  3: "page.error_read",
+  4: "page.error_decoder",
+  5: "page.error_audio_out",
+  6: "page.error_network",
+  7: "page.error_unknown",
+};
+
+// The page's texts by key ("page.playing"), in the language the app shows,
+// English where that language lacks one (i18n/): the console writes them
+// in place of the mark below as it sends the page, and gives them again
+// (/api/strings) when the language changes.
+let strings = /*QURAN_TEXTS*/null;
+const CONVERSION = /%(%|[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|z|j|t|L)?[diouxXcsfeEgGp])/g;
+
+function template(key) {
+  return (strings && strings.texts[key]) || key;
+}
+
+// The text for a count: its "_one" form for 1, where the language has one.
+function tn(key, n, ...args) {
+  const one = key + "_one";
+  return t(n === 1 && strings && strings.texts[one] ? one : key, n, ...args);
+}
+
+// A text with its arguments in place of its printf conversions.
+function t(key, ...args) {
+  let i = 0;
+  return template(key).replace(CONVERSION, (m) => (m === "%%" ? "%" : String(args[i++])));
+}
+
+// An element whose text follows the language.
+function say(element, key) {
+  element.dataset.i18n = key;
+  element.textContent = t(key);
+}
+
+function translatePage() {
+  document.documentElement.lang = strings ? strings.lang : "en";
+  document.documentElement.dir = strings && strings.rtl ? "rtl" : "ltr";
+  for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = t(e.dataset.i18n);
+  for (const e of document.querySelectorAll("[data-i18n-label]")) e.setAttribute("aria-label", t(e.dataset.i18nLabel));
+}
+
+// One fetch at a time; after a failure the next status tries again.
+let stringsLoading = false;
+async function loadStrings() {
+  if (stringsLoading) return;
+  stringsLoading = true;
+  let loaded = false;
+  try {
+    const r = await fetch("/api/strings");
+    if (r.ok) {
+      strings = await r.json();
+      loaded = true;
+      translatePage();
+      renderStatus();
+      if (catalog) fillReadings();
+      drawLists();
+    }
+  } catch (e) { /* the connection state says it */ }
+  stringsLoading = false;
+  // The language changed again while these were on their way.
+  if (loaded && status && status.lang !== strings.lang) loadStrings();
+}
+
+let status = null;        // last status from the console
+let statusAt = 0;         // when it arrived (performance.now())
+let seeking = false;      // the position slider is being moved
+let volumeHeld = false;   // the volume slider is being moved
+let volumeSending = 0;    // volume commands on their way
+let volumeTimer = 0;
+
+function fmt(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const mm = h ? String(m).padStart(2, "0") : String(m);
+  return (h ? h + ":" : "") + mm + ":" + String(r).padStart(2, "0");
+}
+
+function fill(input) {
+  const v = (input.value - input.min) / (input.max - input.min) * 100;
+  input.style.setProperty("--fill", v + "%");
+}
+
+// A command; its HTTP code, 0 when the console was not reached.
+async function post(name, query, body) {
+  try {
+    const r = await fetch("/api/" + name + (query ? "?" + query : ""), {
+      method: "POST",
+      headers: body === undefined ? { "X-Quran": "1" } : { "X-Quran": "1", "Content-Type": "text/plain" },
+      body,
+    });
+    return r.status;
+  } catch (e) {
+    return 0;
+  }
+}
+
+// A surah is known once one played: playing, paused, or stopped, when the
+// play button plays it again.
+function known() {
+  return status && status.surah > 0;
+}
+
+function playing() {
+  return known() && (status.state === "playing" || status.state === "opening");
+}
+
+// The position moves between the console's updates while it plays, not
+// while it waits for the network.
+function position() {
+  if (!status) return 0;
+  let p = status.position_ms;
+  if (status.state === "playing" && !status.waiting) p += performance.now() - statusAt;
+  return status.duration_ms ? Math.min(p, status.duration_ms) : p;
+}
+
+// The jumps back and forward, as set in the app or here: seconds, or m:ss.
+function jumpSeconds(forward) {
+  const s = settingValue(forward ? "seek_forward_s" : "seek_back_s");
+  return s > 0 ? s : 10;
+}
+
+function renderJumps() {
+  for (const [id, forward] of [["back", false], ["fwd", true]]) {
+    const s = jumpSeconds(forward);
+    $(id).textContent = (forward ? "+" : "−") + (s < 60 ? String(s) : fmt(s * 1000));
+    $(id).setAttribute("aria-label", t(forward ? "page.forward_s" : "page.back_s", s));
+  }
+}
+
+function renderTime() {
+  const dur = status ? status.duration_ms : 0;
+  const pos = position();
+  if (!seeking) {
+    $("pos").textContent = fmt(pos);
+    $("seek").value = dur ? Math.round(pos / dur * 1000) : 0;
+    fill($("seek"));
+  }
+  $("dur").textContent = fmt(dur);
+}
+
+// The state's key, or "" when no surah is known.
+function stateKey() {
+  if (!known()) return "";
+  if (status.state === "opening") return "page.opening";
+  if (status.state === "playing") return status.waiting ? "page.waiting" : "page.playing";
+  return status.state === "paused" ? "page.paused" : "page.stopped";
+}
+
+function renderTrack(on) {
+  const key = stateKey();
+  $("now-state").textContent = key ? t(key) : "";
+  $("now-state").hidden = !key;
+  $("now-state").classList.toggle("waiting", key === "page.waiting" || key === "page.opening");
+  $("now-title").textContent = on ? status.surah + ". " + status.name : t("page.nothing");
+  $("now-ar").textContent = on ? status.name_ar : "";
+  $("now-ar").hidden = !on;
+  $("now-reciter").textContent = on ? status.reciter : t(advanced() ? "page.pick_lists" : "page.pick");
+  const place = on && status.count > 1 ? t("page.place", status.index + 1, status.count) : "";
+  const detail = on ? [status.reading, place].filter(Boolean).join(" · ") : "";
+  $("now-detail").textContent = detail;
+  $("now-detail").hidden = !detail;
+}
+
+function renderStatus() {
+  renderMode();
+  const on = known();
+  const isPlaying = playing();
+  const moving = on && status.state !== "stopped";
+  renderTrack(on);
+  $("transport").hidden = !on;
+  $("stop").hidden = !moving;
+  $("toggle-icon").innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
+  $("toggle").setAttribute("aria-label", t(isPlaying ? "page.pause" : moving ? "page.resume" : "page.play"));
+  $("seek").disabled = !moving || !status.duration_ms;
+  $("back").disabled = !moving;
+  $("fwd").disabled = !moving;
+  renderJumps();
+  if (!volumeHeld && !volumeSending) showVolume(status ? status.volume : Number($("volume").value));
+  renderSettings();
+  const err = status && ERRORS[status.error_site] ? t(ERRORS[status.error_site]) : "";
+  $("error").hidden = !err;
+  $("error").textContent = err;
+  renderTime();
+  if (isPlaying) animate();
+}
+
+// ---------------------------------------------------------------------
+// The volume: its slider, and − and + by the volume step.
+
+function showVolume(v) {
+  $("volume").value = v;
+  $("volume-out").textContent = t("page.percent", v);
+  fill($("volume"));
+  $("volume-down").disabled = v <= 0;
+  $("volume-up").disabled = v >= 100;
+}
+
+function sendVolume(v) {
+  volumeSending++;
+  post("volume", "v=" + v).finally(() => { volumeSending--; });
+}
+
+// − or + (dir -1 or 1): the volume moves by the step, as ←/→ in the app.
+function nudgeVolume(dir) {
+  const step = settingValue("volume_step") || 5;
+  const v = Math.max(0, Math.min(100, Number($("volume").value) + dir * step));
+  showVolume(v);
+  sendVolume(v);
+}
+
+// ---------------------------------------------------------------------
+// The playback settings. The console holds them and says them in its
+// status; one changed here shows at once, until the status says it (or
+// says otherwise, the app having changed it meanwhile).
+
+const PENDING_MS = 3000;
+const pending = new Map(); // status field -> value sent
+// The values − and + go through; one set in the app between two of them
+// moves to the next one either way.
+const LADDERS = {
+  seek_back_s: [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600],
+  seek_forward_s: [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600],
+  volume_step: [1, 2, 3, 4, 5, 10, 15, 20, 25, 50, 100],
+};
+
+function settingValue(field) {
+  if (pending.has(field)) return pending.get(field);
+  return status ? status[field] : undefined;
+}
+
+// The settings the status now says as they were sent are no longer pending.
+function settle() {
+  for (const [field, value] of pending) if (status[field] === value) pending.delete(field);
+}
+
+// Sends a setting, shown at once; changes: {field: value}.
+async function sendSetting(changes, name, query) {
+  for (const [field, value] of Object.entries(changes)) pending.set(field, value);
+  renderSettings();
+  renderJumps();
+  const code = await post(name, query);
+  const forget = () => {
+    for (const [field, value] of Object.entries(changes)) if (pending.get(field) === value) pending.delete(field);
+    renderSettings();
+    renderJumps();
+  };
+  if (code === 204) setTimeout(forget, PENDING_MS);
+  else forget();
+}
+
+// A duration as the app writes it: "10 s", "2 min", "1 min 30 s".
+function duration(s) {
+  if (s < 60) return t("unit.seconds", s);
+  return s % 60 ? t("unit.minutes_seconds", Math.floor(s / 60), s % 60) : t("unit.minutes", s / 60);
+}
+
+function stepOf(field, value, dir) {
+  const ladder = LADDERS[field];
+  if (dir > 0) return ladder.find((x) => x > value) || value;
+  return ladder.slice().reverse().find((x) => x < value) || value;
+}
+
+function setStep(field, dir) {
+  const value = settingValue(field);
+  const next = stepOf(field, value, dir);
+  if (next === value) return;
+  if (field === "volume_step") sendSetting({ volume_step: next }, "volume_step", "v=" + next);
+  else sendSetting({ [field]: next }, "seek_steps", (field === "seek_back_s" ? "back=" : "forward=") + next);
+}
+
+const ICON_MINUS = '<path d="M5 11h14v2H5z"/>';
+const ICON_PLUS = '<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>';
+
+function buildSteppers() {
+  for (const box of document.querySelectorAll(".stepper")) {
+    const field = box.dataset.setting;
+    const less = element("button", "", undefined), more = element("button", "", undefined);
+    less.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON_MINUS + "</svg>";
+    more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON_PLUS + "</svg>";
+    less.dataset.i18nLabel = "page.less";
+    more.dataset.i18nLabel = "page.more";
+    less.onclick = () => setStep(field, -1);
+    more.onclick = () => setStep(field, 1);
+    const value = element("output");
+    value.setAttribute("aria-live", "polite");
+    box.replaceChildren(less, value, more);
+  }
+}
+
+function checkOne(selector, key, value) {
+  for (const b of document.querySelectorAll(selector)) {
+    b.setAttribute("aria-checked", String(Number(b.dataset[key]) === value));
+    b.disabled = !status;
+  }
+}
+
+function renderSettings() {
+  const have = !!status;
+  $("resume").disabled = !have;
+  $("resume").checked = have && !!settingValue("resume");
+  checkOne("[data-repeat]", "repeat", settingValue("repeat"));
+  checkOne("[data-scrub]", "scrub", settingValue("scrub_sound"));
+  for (const box of document.querySelectorAll(".stepper")) {
+    const field = box.dataset.setting, value = settingValue(field);
+    const [less, out, more] = box.children;
+    const ladder = LADDERS[field];
+    out.textContent = !have ? "—" : field === "volume_step" ? t("page.percent", value) : duration(value);
+    less.disabled = !have || value <= ladder[0];
+    more.disabled = !have || value >= ladder[ladder.length - 1];
+  }
+}
+
+// The live status comes on one connection. One can die without a word
+// (a phone's Wi-Fi): the console sends a "ping" to a page it had nothing
+// to send for 15 s (WEB_PING_MS), so a page that hears nothing for longer
+// connects again, as it does when it comes back to the front after a
+// while, and when a command it sent brings no news within a moment.
+const SILENCE_MS = 40000;
+const ANSWER_MS = 1500;
+let events = null;
+let heard = 0;
+let silence = null;
+let answer = null;
+
+function alive() {
+  heard = performance.now();
+  clearTimeout(silence);
+  silence = setTimeout(reconnect, SILENCE_MS);
+}
+
+function reconnect() {
+  clearTimeout(answer);
+  answer = null;
+  if (events) events.close();
+  connect();
+}
+
+// A command of the player: its news, the status, are awaited.
+function command(name, query) {
+  post(name, query);
+  if (!answer) answer = setTimeout(reconnect, ANSWER_MS);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && performance.now() - heard > ANSWER_MS) reconnect();
+});
+
+function connect() {
+  events = new EventSource("/api/events");
+  alive();
+  events.onopen = () => {
+    $("link").classList.add("on");
+    say($("link-text"), "page.connected");
+  };
+  events.addEventListener("ping", alive);
+  events.onmessage = (e) => {
+    alive();
+    clearTimeout(answer);
+    answer = null;
+    const before = status;
+    status = JSON.parse(e.data);
+    statusAt = performance.now();
+    settle();
+    if (!strings || status.lang !== strings.lang) loadStrings();
+    renderStatus();
+    // The tracks played lately say where they go on from while resume is on.
+    if (!before || before.recitation !== status.recitation || before.surah !== status.surah ||
+        before.state !== status.state || before.resume !== status.resume) drawLists();
+  };
+  events.addEventListener("favourites", (e) => {
+    alive();
+    favourites = JSON.parse(e.data);
+    drawLists();
+  });
+  // Sent again each time the console writes where the tracks were left,
+  // every 30 s while one plays: drawn only when shown.
+  events.addEventListener("recent", (e) => {
+    alive();
+    recent = JSON.parse(e.data).filter(([id, s]) => typeof id === "string" && Number.isInteger(s) && s >= 1 && s <= 114);
+    if (tab === "recent") drawLists();
+  });
+  events.addEventListener("jobs", (e) => {
+    alive();
+    jobs = new Map(JSON.parse(e.data).map(([id, s, state, held, size]) => [id + ":" + s, { state, held, size }]));
+    // Once a second while a file comes: the reciters show none of it.
+    if (tab === "reciters") $("cancel-all").hidden = !downloading();
+    else drawLists();
+  });
+  events.addEventListener("files", (e) => {
+    alive();
+    const seq = JSON.parse(e.data).seq;
+    if (seq !== filesSeq) loadFiles();
+  });
+  events.addEventListener("catalog", (e) => {
+    alive();
+    const seq = JSON.parse(e.data).seq;
+    if (seq !== catalogSeq) loadCatalog(seq);
+  });
+  events.onerror = () => {
+    $("link").classList.remove("on");
+    say($("link-text"), "page.reconnecting");
+  };
+}
+
+
+// ---------------------------------------------------------------------
+// The app's lists (status.advanced): the surahs of a reciter, the
+// reciters, the favourites, the downloads and the tracks played lately,
+// as the app shows them. The console sends them as events when they
+// change; the long ones (the catalog, the files) are fetched when their
+// number changes.
+
+const DEFAULT_RECITATION = "mishary-rashid-alafasy-hafs-murattal";
+const QUEUE_MAX = 1024; // tracks a queue holds (daemon/session.h)
+const JOB_ACTIVE = 1, JOB_DONE = 2, JOB_FAILED = 3; // enum fetch_state
+const ICON_STAR = '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>';
+const ICON_DOWNLOAD = '<path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8l-5.9-5.9 1.4-1.4L11 13zM5 18h14v2H5z"/>';
+const ICON_CANCEL = '<path d="M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/>';
+const ICON_RETRY = '<path d="M12 5a7 7 0 1 0 6.9 8.2h-2.1A5 5 0 1 1 12 7a5 5 0 0 1 3.5 1.5L13 11h6V5l-2.1 2.1A7 7 0 0 0 12 5z"/>';
+
+let catalog = null;           // {surahs, recitations}, with byId and has()
+let catalogSeq = -1, filesSeq = -1;
+let favourites = { surahs: [], reciters: [] };
+let files = new Map();        // "id:surah" -> size, whole on the console
+let jobs = new Map();         // "id:surah" -> {state, held, size}, the downloads
+let recent = [];              // [id, surah, ms, duration_ms], the latest first
+// The tabs, in their order; the tracks played lately with a line under
+// the first few (UI_RECENT_FIRST in app/ui.h).
+const TABS = ["surahs", "reciters", "favourites", "downloads", "recent"];
+const RECENT_FIRST = 5;
+// The favourites shown (FAV_SHOW_* in app/ui.h), and what the head says of each.
+const SHOW_ALL = 0, SHOW_DOWNLOADED = 1; // 2: those not downloaded
+const FAVOURITES_COUNT = ["list.favourites_count", "list.favourites_downloaded", "list.favourites_not_downloaded"];
+// The page's own choices, kept by the browser when it can.
+function recall(key) {
+  try { return localStorage.getItem("quran." + key); } catch (e) { return null; }
+}
+function remember(key, value) {
+  try { localStorage.setItem("quran." + key, value); } catch (e) { /* kept until the page closes */ }
+}
+
+let tab = recall("tab") || "surahs";
+let chosen = recall("reciter") || "";
+let riwaya = "";
+let favOrder = Number(recall("order")) || 0;
+let favShow = Number(recall("show")) || SHOW_ALL;
+if (!FAVOURITES_COUNT[favShow]) favShow = SHOW_ALL;
+
+function advanced() {
+  return !!(status && status.advanced);
+}
+
+async function loadCatalog(seq) {
+  try {
+    // Asked again of the console, which answers 304 when it is the same.
+    const r = await fetch("/api/catalog", { cache: "no-cache" });
+    if (!r.ok) return;
+    const c = await r.json();
+    c.byId = new Map(c.recitations.map((rec, i) => [rec.id, Object.assign(rec, { index: i })]));
+    for (const rec of c.recitations) {
+      const bits = [];
+      for (let k = 0; k < rec.surahs.length; k += 2) bits.push(parseInt(rec.surahs.substr(k, 2), 16));
+      rec.bits = bits;
+    }
+    catalog = c;
+    catalogSeq = seq;
+    fillReadings();
+    drawLists();
+  } catch (e) { /* the next event tries again */ }
+}
+
+async function loadFiles() {
+  try {
+    const r = await fetch("/api/files");
+    if (!r.ok) return;
+    const f = await r.json();
+    files = new Map(f.files.map(([id, s, size]) => [id + ":" + s, size]));
+    filesSeq = f.seq;
+    drawLists();
+  } catch (e) { /* the next event tries again */ }
+}
+
+function recitation(id) {
+  return catalog ? catalog.byId.get(id) : undefined;
+}
+
+function has(rec, surah) {
+  return !!rec && surah >= 1 && surah <= 114 && (rec.bits[(surah - 1) >> 3] & (1 << ((surah - 1) & 7))) !== 0;
+}
+
+function available(id, surah) {
+  return has(recitation(id), surah);
+}
+
+// A riwaya's or a style's label: its text, else the slug with a capital.
+function word(prefix, slug) {
+  const key = prefix + "." + slug.replace(/-/g, "_");
+  if (strings && strings.texts[key]) return strings.texts[key];
+  const w = slug.replace(/-/g, " ");
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+
+function readingOf(rec) {
+  return t("reciter.reading", word("riwaya", rec.riwaya), word("style", rec.style));
+}
+
+// Bytes as the app writes them: "12.3 MB", "1.25 GB".
+function amount(bytes, unit) {
+  const giga = unit >= 1e9;
+  return (bytes / (giga ? 1e9 : 1e6)).toFixed(giga ? 2 : 1).replace(".", t("unit.decimal_point"));
+}
+
+function size(bytes) {
+  return t(bytes >= 1e9 ? "unit.gigabytes" : "unit.megabytes", amount(bytes, bytes));
+}
+
+function favouriteSurah(id, surah) {
+  return favourites.surahs.some(([fid, fs]) => fid === id && fs === surah);
+}
+
+function favouriteReciter(id) {
+  return favourites.reciters.includes(id);
+}
+
+// The file of a track: {state: "whole"|"waiting"|"active"|"failed", held, size}, or null.
+function fileOf(key) {
+  const job = jobs.get(key);
+  if (job && job.state !== JOB_DONE)
+    return { state: job.state === JOB_FAILED ? "failed" : job.state === JOB_ACTIVE ? "active" : "waiting", held: job.held, size: job.size };
+  if (files.has(key)) return { state: "whole", held: files.get(key), size: files.get(key) };
+  if (job) return { state: "whole", held: job.held, size: job.held };
+  return null;
+}
+
+// Downloaded: the whole file is there, as its row's mark says.
+function whole(id, surah) {
+  const f = fileOf(id + ":" + surah);
+  return !!f && f.state === "whole";
+}
+
+function current(id, surah) {
+  return known() && status.state !== "stopped" && status.recitation === id && status.surah === surah;
+}
+
+function chosenRecitation() {
+  if (recitation(chosen)) return recitation(chosen);
+  return recitation(status && recitation(status.recitation) ? status.recitation : DEFAULT_RECITATION) ||
+    (catalog && catalog.recitations[0]);
+}
+
+// By the catalog's order (reciters A to Z); recitations it lacks last, by id.
+function reciterCmp(a, b) {
+  const ra = recitation(a), rb = recitation(b);
+  if (ra && rb) return ra.index - rb.index;
+  if (ra || rb) return ra ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+// ---------------------------------------------------------------------
+// Finding a surah or a reciter: common/search.c's rules, the same on the
+// console. Both texts folded (lower case without accents, Arabic without
+// its vowel marks and with one alif, ta marbuta as ha, alif maqsura as ya;
+// spaces, hyphens and apostrophes left out; "ou" as "u", "ee" as "i", "ch"
+// as "sh", "dj" as "j", "q" as "k", a word's last mute "e" left out, its
+// last "y" as "i", a letter doubled as one), the query found in the text.
+
+const LATIN1 = "aaaaaaaceeeeiiiidnooooo.ouuuuytsaaaaaaaceeeeiiiidnooooo.ouuuuyty";
+const LATIN_A = "aaaaaaccccccccddddeeeeeeeeeegggggggghhhhiiiiiiiiiiiijjkkkllllllllllnnnnnnnnnoooooooorrrrrrssssssssttttttuuuuuuuuuuuuwwyyyzzzzzzs";
+
+function foldCode(c) {
+  if (c >= 65 && c <= 90) return c + 32;
+  if ((c >= 97 && c <= 122) || (c >= 48 && c <= 57)) return c;
+  if (c < 0x80) return 32;
+  if (c >= 0xc0 && c <= 0xff) return LATIN1[c - 0xc0] === "." ? 32 : LATIN1.charCodeAt(c - 0xc0);
+  if (c >= 0x100 && c <= 0x17f) return LATIN_A.charCodeAt(c - 0x100);
+  switch (c) {
+    case 0x1e0d: case 0x1e0c: return 100;
+    case 0x1e25: case 0x1e24: return 104;
+    case 0x1e63: case 0x1e62: return 115;
+    case 0x1e6d: case 0x1e6c: return 116;
+    case 0x1e93: case 0x1e92: return 122;
+    case 0x2bc: case 0x2be: case 0x2bf: case 0x2018: case 0x2019: case 0x60c: return 32;
+    case 0x622: case 0x623: case 0x625: case 0x671: return 0x627;
+    case 0x629: return 0x647;
+    case 0x649: return 0x64a;
+    case 0x624: return 0x648;
+    case 0x626: return 0x64a;
+  }
+  if ((c >= 0x64b && c <= 0x65f) || c === 0x670 || c === 0x640) return 0;
+  if (c >= 0x2000 && c <= 0x206f) return 32;
+  return c;
+}
+
+function foldWord(w) {
+  let n = w.length;
+  if (n > 3 && w[n - 1] === 101) n--;
+  w = w.slice(0, n);
+  if (n > 1 && w[n - 1] === 121) w[n - 1] = 105;
+  const out = [];
+  for (let i = 0; i < w.length; i++) {
+    const c = w[i], d = i + 1 < w.length ? w[i + 1] : 0;
+    if (c === 99 && d === 104) { out.push(115, 104); i++; }
+    else if (c === 100 && d === 106) { out.push(106); i++; }
+    else if (c === 111 && (d === 117 || d === 111)) { out.push(117); i++; }
+    else if (c === 101 && d === 101) { out.push(105); i++; }
+    else out.push(c === 113 ? 107 : c);
+  }
+  return out;
+}
+
+function searchFold(text) {
+  const codes = [];
+  let word = [];
+  const end = () => {
+    if (word.length && word.every((c) => c < 0x80)) word = foldWord(word);
+    codes.push(...word);
+    word = [];
+  };
+  for (const ch of text) {
+    const f = foldCode(ch.codePointAt(0));
+    if (f === 32) end();
+    else if (f) word.push(f);
+  }
+  end();
+  const kept = [];
+  for (const c of codes)
+    if (!kept.length || c !== kept[kept.length - 1] || c < 97 || c > 122) kept.push(c);
+  return String.fromCodePoint(...kept);
+}
+
+function searchNumber(query) {
+  const m = /^ *([0-9]{1,3}) *$/.exec(query);
+  const n = m ? Number(m[1]) : 0;
+  return n >= 1 && n <= 114 ? n : 0;
+}
+
+// The rows a query leaves: a surah by its number, or by its name, its
+// Arabic name or its meaning; a reciter by its name or its Arabic one.
+function matching(rows, query) {
+  const q = searchFold(query);
+  if (!q) return rows;
+  const n = searchNumber(query);
+  return rows.filter((r) => {
+    if (r.reciter) return searchFold(r.reciter.reciter).includes(q) || searchFold(r.reciter.reciter_ar).includes(q);
+    if (n) return r.surah === n;
+    const s = catalog.surahs[r.surah - 1];
+    return [s[0], s[1], s[2]].some((x) => searchFold(x).includes(q));
+  });
+}
+
+// The rows of a tab: {id, surah} for a track (ms and split too for one
+// played lately), {reciter, split} for a reciter.
+// What is searched in each list that has a search, as typed.
+const queries = { surahs: "", reciters: "" };
+
+// Every surah of a recitation, in order.
+function everySurah(id) {
+  return Array.from({ length: 114 }, (_, i) => ({ id, surah: i + 1 }));
+}
+
+// The rows of a tab, those the search leaves unless all are asked for.
+function rowsOf(which, all) {
+  if (!catalog) return [];
+  if (which === "surahs") {
+    const rec = chosenRecitation();
+    const rows = rec ? everySurah(rec.id) : [];
+    return all ? rows : matching(rows, queries.surahs);
+  }
+  if (which === "recent") {
+    // A line under the latest ones when more follow.
+    const rows = recent.map(([id, surah, ms]) => ({ id, surah, ms }));
+    if (rows.length > RECENT_FIRST) rows[RECENT_FIRST - 1].split = true;
+    return rows;
+  }
+  if (which === "reciters") {
+    let shown = catalog.recitations.filter((r) => !riwaya || r.riwaya === riwaya);
+    if (!all) shown = matching(shown.map((r) => ({ reciter: r })), queries.reciters).map((r) => r.reciter);
+    const favs = shown.filter((r) => favouriteReciter(r.id)).map((r) => ({ reciter: r, fav: true }));
+    if (favs.length) favs[favs.length - 1].split = true;
+    return favs.concat(shown.map((r) => ({ reciter: r })));
+  }
+  if (which === "favourites") {
+    const bySurah = (a, b) => a[1] - b[1] || reciterCmp(a[0], b[0]);
+    const order = [bySurah, (a, b) => reciterCmp(a[0], b[0]) || a[1] - b[1],
+      (a, b) => b[2] - a[2] || bySurah(a, b)][favOrder] || bySurah;
+    // Those downloaded, or those not (a file on its way or failed included).
+    const shown = favShow === SHOW_ALL ? favourites.surahs.slice()
+      : favourites.surahs.filter(([id, surah]) => whole(id, surah) === (favShow === SHOW_DOWNLOADED));
+    return shown.sort(order).map(([id, surah]) => ({ id, surah }));
+  }
+  const keys = new Set([...files.keys(), ...jobs.keys()]);
+  return [...keys].map((k) => {
+    const at = k.lastIndexOf(":");
+    return { id: k.slice(0, at), surah: Number(k.slice(at + 1)) };
+  }).sort((a, b) => reciterCmp(a.id, b.id) || a.surah - b.surah);
+}
+
+// Plays the list shown from one of its tracks, as the app does: its
+// tracks that can play, in order (ui_queue() in app/ui.c).
+function playFrom(rows, row) {
+  if (current(row.id, row.surah)) {
+    if (status.state !== "opening") command("pause", playing() ? "on=1" : "on=0");
+    return;
+  }
+  const tracks = rows.filter((r) => r.id && available(r.id, r.surah));
+  const before = tracks.findIndex((r) => r.id === row.id && r.surah === row.surah);
+  const from = before < QUEUE_MAX ? 0 : before;
+  const queue = tracks.slice(from, from + QUEUE_MAX);
+  post("play", "start=" + (before - from), queue.map((r) => r.id + ":" + r.surah).join("\n"));
+}
+
+function track(id, surah) {
+  return "id=" + id + "&s=" + surah;
+}
+
+function setFavourite(id, surah, on) {
+  // At once on the page; the console's event follows.
+  if (surah) {
+    favourites.surahs = favourites.surahs.filter(([fid, fs]) => !(fid === id && fs === surah));
+    if (on) favourites.surahs.push([id, surah, Math.floor(Date.now() / 1000)]);
+  } else {
+    favourites.reciters = favourites.reciters.filter((f) => f !== id);
+    if (on) favourites.reciters.push(id);
+  }
+  drawLists();
+  post("favourite", track(id, surah) + "&on=" + (on ? 1 : 0));
+}
+
+function element(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function iconButton(icon, label, focusKey, onclick) {
+  const b = element("button", "icon");
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + "</svg>";
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  b.dataset.focus = focusKey;
+  b.onclick = onclick;
+  return b;
+}
+
+function starButton(on, focusKey, onclick) {
+  const b = iconButton(ICON_STAR, t(on ? "menu.unfavourite" : "menu.favourite"), focusKey, onclick);
+  b.classList.add("star");
+  b.setAttribute("aria-pressed", String(on));
+  return b;
+}
+
+// What a row shows of a track's file, in two places: its size or its
+// progress left of the Arabic name, and its mark in a column of its own,
+// the same on every row: the download button, a ring that fills while
+// it downloads (a click cancels), a full disc once whole, the retry
+// button when it failed.
+const RING = '<circle class="ring-back" cx="12" cy="12" r="9"/>';
+const RING_STOP = '<rect class="ring-stop" x="9" y="9" width="6" height="6" rx="1"/>';
+const WHOLE = '<circle class="whole" cx="12" cy="12" r="10"/><path fill="#fff" d="M11 6h2v6l2.5-2.5 1.4 1.4L12 15.8l-4.9-4.9 1.4-1.4L11 12z"/>';
+
+function fileNote(f, key, row) {
+  const note = element("span", "note");
+  if (!f) return note;
+  if (f.state === "whole") note.textContent = size(f.held);
+  else if (f.state === "failed") {
+    note.classList.add("failed");
+    note.append(iconButton(ICON_CANCEL, t("menu.cancel"), key + "/cancel", () => post("cancel", track(row.id, row.surah))),
+      t("state.failed"));
+  } else if (f.size > 0) {
+    const part = Math.min(1, f.held / f.size);
+    note.textContent = t("state.progress", Math.floor(part * 100), amount(f.held, f.size), size(f.size));
+  } else note.textContent = t("state.waiting");
+  return note;
+}
+
+function fileSlot(f, key, row, rec) {
+  const download = () => post("download", track(row.id, row.surah));
+  if (!f) {
+    if (!has(rec, row.surah)) return element("span", "slot");
+    return slotButton(iconButton(ICON_DOWNLOAD, t("menu.download"), key + "/download", download));
+  }
+  if (f.state === "whole") {
+    const mark = element("span", "slot");
+    mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + WHOLE + "</svg>";
+    return mark;
+  }
+  if (f.state === "failed") {
+    const retry = slotButton(iconButton(ICON_RETRY, t("menu.retry"), key + "/retry", download));
+    retry.classList.add("failed");
+    retry.disabled = !rec;
+    return retry;
+  }
+  let ring = RING;
+  if (f.size > 0) {
+    const part = Math.min(1, f.held / f.size);
+    ring += '<circle class="ring" cx="12" cy="12" r="9" stroke-dasharray="' + (56.55 * part).toFixed(1) + ' 56.55"/>';
+  }
+  return slotButton(iconButton(ring + RING_STOP, t("menu.cancel"), key + "/cancel", () => post("cancel", track(row.id, row.surah))));
+}
+
+function slotButton(b) {
+  b.classList.add("slot");
+  return b;
+}
+
+function arabic(cls, text) {
+  const ar = element("span", cls, text);
+  ar.lang = "ar";
+  ar.dir = "rtl";
+  return ar;
+}
+
+// The play button's text: the name, and the Arabic name a narrow list
+// shows at the end of its line, then the line below.
+function rowText(main, name, ar, below) {
+  const headline = element("span", "headline");
+  headline.append(element("bdi", "name", name), arabic("ar-inline", ar));
+  main.append(headline, element("span", "below", below));
+}
+
+function trackRow(rows, row) {
+  const rec = recitation(row.id), s = catalog.surahs[row.surah - 1];
+  const key = row.id + ":" + row.surah, f = fileOf(key), playable = has(rec, row.surah);
+  const line = element("div", "row" + (row.split ? " split" : ""));
+  line.setAttribute("role", "listitem");
+  line.classList.toggle("current", current(row.id, row.surah));
+  const main = element("button", "main");
+  main.dataset.focus = key;
+  let below;
+  if (tab === "surahs") {
+    const details = t("surahs.details", s[3], t(s[4] ? "surahs.medinan" : "surahs.meccan"));
+    below = !playable ? t("surahs.missing") : strings && strings.rtl ? details : s[2] + " · " + details;
+  } else {
+    below = rec ? rec.reciter + " · " + readingOf(rec) : t("reciter.unknown");
+    // A track played lately says where it goes on from, while the tracks
+    // go on where they were left.
+    if (row.ms > 0 && playable && status && status.resume && !current(row.id, row.surah))
+      below += " · " + t("recent.resume_at", fmt(row.ms));
+  }
+  rowText(main, row.surah + ". " + s[0], s[1], below);
+  // The whole list plays on from it, whatever the search left shown; a
+  // track played lately, its whole recitation, as the recitation goes on.
+  const queue = () => (tab === "surahs" ? rowsOf(tab, true) : tab === "recent" ? everySurah(row.id) : rows);
+  if (playable) main.onclick = () => playFrom(queue(), row);
+  else {
+    main.disabled = true;
+    line.classList.add("missing");
+  }
+  const fav = favouriteSurah(row.id, row.surah);
+  const star = starButton(fav, key + "/star", () => setFavourite(row.id, row.surah, !fav));
+  star.disabled = !fav && !playable;
+  line.append(main, fileNote(f, key, row), arabic("ar", s[1]), fileSlot(f, key, row, rec), star);
+  return line;
+}
+
+function sectionCaption(text) {
+  const caption = element("div", "section");
+  caption.setAttribute("role", "presentation");
+  caption.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON_STAR + "</svg>";
+  caption.append(element("span", "", text));
+  return caption;
+}
+
+function reciterRow(row) {
+  const rec = row.reciter, fav = favouriteReciter(rec.id);
+  const line = element("div", "row" + (row.split ? " split" : ""));
+  line.setAttribute("role", "listitem");
+  line.classList.toggle("chosen", chosenRecitation() === rec);
+  line.classList.toggle("current", known() && status.state !== "stopped" && status.recitation === rec.id);
+  const main = element("button", "main");
+  main.dataset.focus = rec.id + (row.split ? "/fav" : "");
+  const count = rec.bits.reduce((n, b) => { for (; b; b &= b - 1) n++; return n; }, 0);
+  const parts = [readingOf(rec), tn("reciter.surahs", count)];
+  if (rec.mirrors > 1) parts.push(t("reciter.sources", rec.mirrors));
+  rowText(main, rec.reciter, rec.reciter_ar, parts.join(" · "));
+  main.onclick = () => {
+    chosen = rec.id;
+    remember("reciter", chosen);
+    showTab("surahs");
+  };
+  line.append(main, arabic("ar", rec.reciter_ar),
+    slotButton(iconButton(ICON_DOWNLOAD, t("menu.download_all"), main.dataset.focus + "/download", () => post("download", track(rec.id, 0)))),
+    starButton(fav, main.dataset.focus + "/star", () => setFavourite(rec.id, 0, !fav)));
+  return line;
+}
+
+function fillReadings() {
+  const select = $("riwaya");
+  const words = [...new Set(catalog.recitations.map((r) => r.riwaya))];
+  select.replaceChildren(element("option", "", t("list.all_readings")),
+    ...words.map((w) => Object.assign(element("option", "", word("riwaya", w)), { value: w })));
+  select.firstChild.value = "";
+  select.value = riwaya;
+}
+
+// What the head of the list says, and the tools it offers.
+function drawHead(rows) {
+  const rec = chosenRecitation();
+  let title = "", info = "";
+  if (tab === "surahs") {
+    title = rec ? rec.reciter : t("list.no_reciter");
+    info = rec ? readingOf(rec) : "";
+  } else if (tab === "reciters") {
+    // The favourites come first, the last of them marked: then every one.
+    const n = rows.length - (rows.findIndex((r) => r.split) + 1);
+    title = t("tab.reciters");
+    info = tn("list.reciters_count", n, riwaya ? word("riwaya", riwaya) : t("list.all_readings"));
+  } else if (tab === "favourites") {
+    // Those shown, when only some are.
+    title = t("tab.favourites");
+    info = tn(FAVOURITES_COUNT[favShow], rows.length, t(["order.surah", "order.reciter", "order.added"][favOrder]));
+  } else if (tab === "recent") {
+    title = t("tab.recent");
+    info = tn("list.recent_count", rows.length);
+  } else {
+    let bytes = 0;
+    for (const v of files.values()) bytes += v;
+    title = t("tab.downloads");
+    info = tn("list.downloads_count", rows.length, size(bytes));
+  }
+  $("list-title").textContent = title;
+  $("list-info").textContent = info;
+  const search = $("search"), searched = tab === "surahs" || tab === "reciters";
+  search.hidden = !searched;
+  if (searched) {
+    search.placeholder = t(tab === "surahs" ? "page.search_surahs" : "page.search_reciters");
+    search.setAttribute("aria-label", search.placeholder);
+    if (search.value !== queries[tab]) search.value = queries[tab];
+  }
+  $("riwaya").hidden = tab !== "reciters";
+  $("filter-pick").hidden = tab !== "favourites";
+  $("filter").value = String(favShow);
+  $("order").hidden = tab !== "favourites";
+  $("order").value = String(favOrder);
+  $("download-all").hidden = tab !== "surahs" || !rec;
+  $("cancel-all").hidden = !downloading();
+}
+
+function downloading() {
+  return [...jobs.values()].some((j) => j.state !== JOB_DONE);
+}
+
+// A list without rows says how to fill it.
+const EMPTY = {
+  reciters: ["empty.reciters", ""],
+  favourites: ["empty.favourites", "page.empty_favourites"],
+  downloads: ["empty.downloads", "page.empty_downloads"],
+  recent: ["empty.recent", "empty.recent_how"],
+};
+
+// What a list without rows says, [title, line], or null: what the search
+// did not find, what the filter left out, or how to fill it.
+function emptyText(rows) {
+  if (!catalog || rows.length) return null;
+  const query = (tab === "surahs" || tab === "reciters") && queries[tab].trim();
+  if (query) return [t("page.search_none", query), ""];
+  if (tab === "favourites" && favShow !== SHOW_ALL && favourites.surahs.length)
+    return [t(favShow === SHOW_DOWNLOADED ? "empty.favourites_downloaded" : "empty.favourites_not_downloaded"), ""];
+  const empty = EMPTY[tab];
+  return empty ? [t(empty[0]), empty[1] ? t(empty[1]) : ""] : null;
+}
+
+function drawEmpty(rows) {
+  const text = emptyText(rows);
+  $("empty").hidden = !text;
+  if (!text) return;
+  $("empty-title").textContent = text[0];
+  $("empty-how").textContent = text[1];
+}
+
+// The list shown, drawn again; the focus and the scroll stay where they were.
+function drawNow() {
+  drawPending = 0;
+  if (!advanced() || !catalog || !strings) return;
+  const rows = rowsOf(tab);
+  const focused = document.activeElement && document.activeElement.dataset.focus;
+  const list = $("rows"), top = list.scrollTop;
+  const items = rows.map((r) => (r.reciter ? reciterRow(r) : trackRow(rows, r)));
+  // The favourite reciters under a caption of their own; a line, then
+  // every reciter.
+  if (tab === "reciters" && rows.length && rows[0].fav) items.unshift(sectionCaption(t("tab.favourites")));
+  list.replaceChildren(...items);
+  list.scrollTop = top;
+  if (focused) {
+    const again = list.querySelector('[data-focus="' + CSS.escape(focused) + '"]');
+    if (again) again.focus();
+  }
+  drawHead(rows);
+  drawEmpty(rows);
+}
+
+let drawPending = 0;
+function drawLists() {
+  if (!drawPending) drawPending = requestAnimationFrame(drawNow);
+}
+
+function showTab(which) {
+  tab = which;
+  remember("tab", tab);
+  for (const b of document.querySelectorAll("[data-tab]")) {
+    const on = b.dataset.tab === tab;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  $("list").setAttribute("aria-labelledby", "tab-" + tab);
+  $("rows").scrollTop = 0;
+  revealTab();
+  drawLists();
+}
+
+// The tab shown in view in the bar, sideways only: the page stays put.
+function revealTab() {
+  const bar = $("tabs"), box = bar.getBoundingClientRect(), b = $("tab-" + tab).getBoundingClientRect();
+  if (b.left < box.left) bar.scrollLeft -= box.left - b.left + 12;
+  else if (b.right > box.right) bar.scrollLeft += b.right - box.right + 12;
+}
+
+// The page with the lists, or without them, as the app says.
+function renderMode() {
+  const on = advanced();
+  document.body.classList.toggle("advanced", on);
+  if ($("library").hidden === !on) return;
+  $("library").hidden = !on;
+  if (!on) return;
+  revealTab();
+  drawLists();
+}
+
+for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => showTab(b.dataset.tab);
+$("search").oninput = () => {
+  queries[tab] = $("search").value;
+  $("rows").scrollTop = 0;
+  drawLists();
+};
+$("search").onkeydown = (e) => {
+  if (e.key === "Escape" && $("search").value) {
+    e.stopPropagation();
+    $("search").value = "";
+    $("search").oninput();
+  }
+};
+$("tabs").onkeydown = (e) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!step) return;
+  const dir = document.documentElement.dir === "rtl" ? -step : step;
+  showTab(TABS[(TABS.indexOf(tab) + dir + TABS.length) % TABS.length]);
+  $("tab-" + tab).focus();
+};
+$("riwaya").onchange = () => { riwaya = $("riwaya").value; drawLists(); };
+$("filter").onchange = () => {
+  favShow = Number($("filter").value);
+  remember("show", String(favShow));
+  $("rows").scrollTop = 0;
+  drawLists();
+};
+$("order").onchange = () => {
+  favOrder = Number($("order").value);
+  remember("order", String(favOrder));
+  drawLists();
+};
+$("download-all").onclick = () => { const rec = chosenRecitation(); if (rec) post("download", track(rec.id, 0)); };
+$("cancel-all").onclick = () => post("cancel", "all=1");
+
+// What the button shows, rather than a toggle: a page a moment behind
+// another never undoes what the other did.
+$("toggle").onclick = () => command("pause", playing() ? "on=1" : "on=0");
+$("stop").onclick = () => command("stop");
+$("prev").onclick = () => command("skip", "d=-1");
+$("next").onclick = () => command("skip", "d=1");
+$("back").onclick = () => command("seek", "ms=" + -1000 * jumpSeconds(false));
+$("fwd").onclick = () => command("seek", "ms=" + 1000 * jumpSeconds(true));
+
+const seek = $("seek");
+seek.oninput = () => {
+  seeking = true;
+  fill(seek);
+  $("pos").textContent = fmt(seek.value / 1000 * status.duration_ms);
+};
+seek.onchange = () => {
+  const target = seek.value / 1000 * status.duration_ms;
+  command("seek", "ms=" + Math.round(target - position()));
+  seeking = false;
+};
+
+const volume = $("volume");
+volume.oninput = () => {
+  volumeHeld = true;
+  showVolume(Number(volume.value));
+  clearTimeout(volumeTimer);
+  volumeTimer = setTimeout(() => sendVolume(volume.value), 120);
+};
+volume.onchange = () => {
+  clearTimeout(volumeTimer);
+  sendVolume(volume.value);
+  volumeHeld = false;
+};
+// The arrows move it by the volume step too.
+volume.onkeydown = (e) => {
+  const dir = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  nudgeVolume(dir);
+};
+$("volume-down").onclick = () => nudgeVolume(-1);
+$("volume-up").onclick = () => nudgeVolume(1);
+
+const settings = $("settings");
+$("open-settings").onclick = () => {
+  renderSettings();
+  settings.showModal();
+};
+$("close-settings").onclick = () => settings.close();
+// A click on the dimmed page around the sheet closes it.
+settings.onclick = (e) => { if (e.target === settings) settings.close(); };
+$("resume").onchange = () => {
+  const on = $("resume").checked ? 1 : 0;
+  sendSetting({ resume: on }, "resume", "on=" + on);
+};
+for (const b of document.querySelectorAll("[data-repeat]"))
+  b.onclick = () => sendSetting({ repeat: Number(b.dataset.repeat) }, "repeat", "r=" + b.dataset.repeat);
+for (const b of document.querySelectorAll("[data-scrub]"))
+  b.onclick = () => sendSetting({ scrub_sound: Number(b.dataset.scrub) }, "scrub_sound", "s=" + b.dataset.scrub);
+
+// The position moves between the console's updates, only while playing
+// and while the page is shown.
+let frame = 0;
+function tick() {
+  frame = 0;
+  if (!playing() || document.hidden) return;
+  renderTime();
+  frame = requestAnimationFrame(tick);
+}
+function animate() {
+  if (!frame) frame = requestAnimationFrame(tick);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) animate();
+});
+buildSteppers();
+translatePage();
+if (!TABS.includes(tab)) tab = "surahs";
+showTab(tab);
+renderStatus();
+connect();
+</script>
+</body>
+</html>
