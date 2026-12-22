@@ -32,7 +32,9 @@ players.
 - Play, pause, previous and next from the quick menu (hold the PS button),
   with the surah and the reciter
 - A remote control page for a phone or a computer on the same network,
-  which can also browse the lists, play, download and set favourites
+  which can also browse the lists, play, download and set favourites; an
+  Android app, [Quran Companion](https://github.com/Mikadolebg/Quran-ps4-companion),
+  finds the console and opens it
 - Repositories: the list of recitations is a JSON file that the app
   fetches again once a day, and more repositories can be added
 - Four themes: Night, Daylight (the colours of mp3quran.net's phone app),
@@ -125,6 +127,13 @@ once.
 
 The page has no password: it is meant for the home network, and stays off
 until it is turned on.
+
+### Quran Companion, the Android app
+
+[Quran Companion](https://github.com/Mikadolebg/Quran-ps4-companion) finds the
+consoles of the network whose remote control is on, shows them by name and
+opens the one chosen, without an address to type. Its APK is in
+[its latest release](https://github.com/Mikadolebg/Quran-ps4-companion/releases/latest).
 
 ## Files
 
