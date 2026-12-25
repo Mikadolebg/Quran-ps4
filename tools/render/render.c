@@ -377,7 +377,7 @@ static void theme_scenarios(const char* dir, int t)
     SAVE("starting");
 #undef SAVE
     ui_free(&u);
-    theme_use(THEME_NIGHT);
+    theme_use(THEME_DAYLIGHT);
 }
 
 static void scenarios(const char* dir, int px)
@@ -696,6 +696,8 @@ int main(int argc, char** argv)
     data_sort_favourites(&g_full_data, FAV_BY_SURAH);
     static const int sizes[] = {30, 33, 36};
     i18n_use(0);
+    /* The theme of a first install (app/main.c). */
+    theme_use(THEME_DAYLIGHT);
     for(int i = 0; i < 3; i++)
         scenarios(argv[3], sizes[i]);
     for(size_t l = 1; l < i18n_lang_count; l++)
