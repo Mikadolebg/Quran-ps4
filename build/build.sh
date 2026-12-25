@@ -7,7 +7,7 @@
 #                                   threaded parts)
 #   build/build.sh render           host renders of every screen, in
 #                                   out/renders/ (needs build/fonts/, see
-#                                   README.md)
+#                                   docs/building.md)
 #   build/build.sh save-toolchain   saves the toolchain's Nix store paths in
 #                                   build/toolchain/ (about 5 GB), for builds
 #                                   without network on another machine
@@ -383,7 +383,7 @@ host_run()
 
 render()
 {
-    [ -f "$ROOT/build/fonts/SST-Roman.otf" ] || die "build/fonts/ lacks the console fonts (README.md)"
+    [ -f "$ROOT/build/fonts/SST-Roman.otf" ] || die "build/fonts/ lacks the console fonts (docs/building.md)"
     need_tools python3
     prepare
     python3 "$ROOT/tools/i18n.py" c "$CACHE/render_i18n.c" || die "the texts do not build (i18n/)"

@@ -1,6 +1,6 @@
 @echo off
 rem Builds this copy of Quran through WSL (the build needs Linux).
-rem Documentation: README.md.
+rem Documentation: docs\building.md.
 rem
 rem   build.bat                  the package, in out\
 rem   build.bat test             host tests

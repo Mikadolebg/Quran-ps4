@@ -1,7 +1,7 @@
 # Build outputs: the package, the binaries, the host renders
 /out/
 
-# Local toolchain: nix-portable, nixpkgs, saved Nix store (README.md)
+# Local toolchain: nix-portable, nixpkgs, saved Nix store (docs/building.md)
 /build/toolchain/
 
 # The console's fonts, copied for the host renders (Sony's files)

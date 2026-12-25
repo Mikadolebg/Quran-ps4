@@ -8,7 +8,7 @@
 
 /* The recitations the app offers, read from repositories: JSON files in
    the format "quran-repo/1" (tools/catalog.py writes the default one,
-   README describes it):
+   docs/repositories.md describes it):
 
    {"format": "quran-repo/1", "name": "...", "recitations": [
      {"id": "mishary-alafasy-hafs-murattal", "reciter": "Mishary Rashid Alafasy",
