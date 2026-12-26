@@ -15,9 +15,8 @@ static const int kTextSizes[] = {30, 33, 36};
 #define TEXT_SIZE_COUNT (int)(sizeof(kTextSizes) / sizeof(kTextSizes[0]))
 
 #define DEFAULT_VOLUME 70
-/* The reciter chosen at first: the most widespread recitation, when the
-   catalog has it. */
-#define DEFAULT_RECITATION "mishary-rashid-alafasy-hafs-murattal"
+/* The reciter chosen at first, when the catalog has him. */
+#define DEFAULT_RECITATION "maher-al-muaiqly-hafs-murattal"
 /* Holding ↑/↓ on a list: a row at a time, then FAST_ROWS rows after
    FAST_MS, FASTEST_ROWS after FASTEST_MS. */
 #define FAST_MS      1500

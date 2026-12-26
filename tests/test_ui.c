@@ -45,9 +45,9 @@
         CHECK_STR(check_action.text, text_);               \
     } while(0)
 
-/* The recitations. MISHARY is app/ui.c's default one; HUSARY has six
+/* The recitations. MUAIQLY is app/ui.c's default one; HUSARY has six
    surahs only. */
-#define MISHARY "mishary-rashid-alafasy-hafs-murattal"
+#define MUAIQLY "maher-al-muaiqly-hafs-murattal"
 #define BASIT   "basit-hafs-mujawwad"
 #define HUSARY  "husary-warsh-murattal"
 #define YASSIN  "yassin-warsh-murattal"
@@ -55,19 +55,19 @@
 #define REC(id, name, riwaya, style, surahs)                                                                 \
     "{\"id\":\"" id "\",\"reciter\":\"" name "\",\"riwaya\":\"" riwaya "\",\"style\":\"" style "\",\"surahs\":\"" \
     surahs "\",\"urls\":[\"https://example.com/" id "/{sss}.mp3\"]}"
-#define REC_MISHARY REC(MISHARY, "Mishary Rashid Alafasy", "hafs", "murattal", "1-114")
+#define REC_MUAIQLY REC(MUAIQLY, "Muaiqly", "hafs", "murattal", "1-114")
 #define REC_BASIT   REC(BASIT, "Abdul Basit", "hafs", "mujawwad", "1-114")
 #define REC_HUSARY  REC(HUSARY, "Mahmoud Khalil Al-Husary", "warsh", "murattal", "1-3,112-114")
 #define REC_YASSIN  REC(YASSIN, "Yassin Al-Jazairi", "warsh", "murattal", "1-114")
 #define REPO(list)  "{\"format\":\"quran-repo/1\",\"name\":\"Test\",\"recitations\":[" list "]}"
 
-/* Out of order: catalog_sort puts them by reciter, BASIT, HUSARY, MISHARY,
+/* Out of order: catalog_sort puts them by reciter, BASIT, HUSARY, MUAIQLY,
    YASSIN. */
-static const char kRepo[] = REPO(REC_YASSIN "," REC_MISHARY "," REC_HUSARY "," REC_BASIT);
+static const char kRepo[] = REPO(REC_YASSIN "," REC_MUAIQLY "," REC_HUSARY "," REC_BASIT);
 /* Without the default recitation. */
 static const char kWarsh[] = REPO(REC_YASSIN "," REC_HUSARY);
 /* The default recitation and one other. */
-static const char kTwo[] = REPO(REC_YASSIN "," REC_MISHARY);
+static const char kTwo[] = REPO(REC_YASSIN "," REC_MUAIQLY);
 
 /* The settings' rows (app/settings.c), the remote control page running:
    their tab times 16 plus their place in it, top to bottom. */
@@ -149,15 +149,15 @@ static void put_file(struct data* d, const char* id, int surah, int state)
     f->size = state == FILE_WHOLE || state == FILE_ACTIVE ? 2000000 : -1;
 }
 
-/* HUSARY's surah 112 whole; MISHARY's surah 1 whole, 2 downloading, 3
+/* HUSARY's surah 112 whole; MUAIQLY's surah 1 whole, 2 downloading, 3
    waiting, 4 failed. */
 static void put_files(struct data* d)
 {
     put_file(d, HUSARY, 112, FILE_WHOLE);
-    put_file(d, MISHARY, 1, FILE_WHOLE);
-    put_file(d, MISHARY, 2, FILE_ACTIVE);
-    put_file(d, MISHARY, 3, FILE_WAITING);
-    put_file(d, MISHARY, 4, FILE_FAILED);
+    put_file(d, MUAIQLY, 1, FILE_WHOLE);
+    put_file(d, MUAIQLY, 2, FILE_ACTIVE);
+    put_file(d, MUAIQLY, 3, FILE_WAITING);
+    put_file(d, MUAIQLY, 4, FILE_FAILED);
 }
 
 /* ------------------------------------------------------------------ */
@@ -352,7 +352,7 @@ static void tabs(void)
     struct data d;
     struct ui u;
     make_data(&d);
-    put_favourite(&d, MISHARY, 1, 0);
+    put_favourite(&d, MUAIQLY, 1, 0);
     put_files(&d);
     browse(&u, &d, 1);
     CHECK_EQ_INT(u.tab, TAB_SURAHS);
@@ -442,18 +442,18 @@ static void play_surahs(void)
     size_t start;
     make_data(&d);
     browse(&u, &d, 1);
-    CHECK_STR(u.recitation, MISHARY);
+    CHECK_STR(u.recitation, MUAIQLY);
     u.focus[TAB_SURAHS] = 4; /* surah 5 */
     CHECK_ACTION(ui_key(&u, KEY_CROSS), UA_PLAY, 0, 0, "");
     CHECK_EQ_INT(ui_queue(&u, ids, surahs, SURAH_COUNT, &start), SURAH_COUNT);
     CHECK_EQ_INT(start, 4);
-    CHECK_STR(ids[0], MISHARY);
+    CHECK_STR(ids[0], MUAIQLY);
     CHECK_EQ_INT(surahs[0], 1);
-    CHECK_STR(ids[113], MISHARY);
+    CHECK_STR(ids[113], MUAIQLY);
     CHECK_EQ_INT(surahs[113], 114);
     /* No more than max tracks. */
     u.focus[TAB_SURAHS] = 1;
-    CHECK_STR(queue_of(&u, 3, &start), MISHARY ":1 " MISHARY ":2 " MISHARY ":3");
+    CHECK_STR(queue_of(&u, 3, &start), MUAIQLY ":1 " MUAIQLY ":2 " MUAIQLY ":3");
     CHECK_EQ_INT(start, 1);
 
     /* Six surahs only. */
@@ -468,27 +468,27 @@ static void play_surahs(void)
 
     /* The track loaded, playing or paused; another surah, or the same
        one by another reciter, plays. */
-    ui_choose_recitation(&u, MISHARY);
+    ui_choose_recitation(&u, MUAIQLY);
     u.focus[TAB_SURAHS] = 4;
-    set_status(&u, QR_STATE_PLAYING, MISHARY, 5);
+    set_status(&u, QR_STATE_PLAYING, MUAIQLY, 5);
     CHECK_ACTION(ui_key(&u, KEY_CROSS), UA_COMMAND, QR_CMD_TOGGLE_PAUSE, 0, "");
-    set_status(&u, QR_STATE_PAUSED, MISHARY, 5);
+    set_status(&u, QR_STATE_PAUSED, MUAIQLY, 5);
     CHECK_ACTION(ui_key(&u, KEY_CROSS), UA_COMMAND, QR_CMD_TOGGLE_PAUSE, 0, "");
     /* While it opens, ✕ again changes nothing: it is no pause. */
-    set_status(&u, QR_STATE_OPENING, MISHARY, 5);
+    set_status(&u, QR_STATE_OPENING, MUAIQLY, 5);
     CHECK_EQ_INT(ui_key(&u, KEY_CROSS).kind, UA_NONE);
     u.focus[TAB_SURAHS] = 5;
     CHECK_EQ_INT(ui_key(&u, KEY_CROSS).kind, UA_PLAY);
     u.focus[TAB_SURAHS] = 4;
-    set_status(&u, QR_STATE_PAUSED, MISHARY, 5);
+    set_status(&u, QR_STATE_PAUSED, MUAIQLY, 5);
     u.focus[TAB_SURAHS] = 5;
     CHECK_EQ_INT(ui_key(&u, KEY_CROSS).kind, UA_PLAY);
     u.focus[TAB_SURAHS] = 4;
     ui_choose_recitation(&u, BASIT);
     CHECK_EQ_INT(ui_key(&u, KEY_CROSS).kind, UA_PLAY);
     /* Stopped, the last track is not loaded any more. */
-    ui_choose_recitation(&u, MISHARY);
-    set_status(&u, QR_STATE_STOPPED, MISHARY, 5);
+    ui_choose_recitation(&u, MUAIQLY);
+    set_status(&u, QR_STATE_STOPPED, MUAIQLY, 5);
     CHECK_EQ_INT(ui_key(&u, KEY_CROSS).kind, UA_PLAY);
     done(&u, &d);
 }
@@ -501,17 +501,17 @@ static void play_lists(void)
     struct ui u;
     size_t start;
     make_data(&d);
-    put_favourite(&d, MISHARY, 2, 0);
+    put_favourite(&d, MUAIQLY, 2, 0);
     put_favourite(&d, HUSARY, 50, 0);           /* a surah it lacks */
     put_favourite(&d, "gone-recitation", 1, 0); /* in no repository */
     put_favourite(&d, BASIT, 1, 0);
     put_files(&d);
-    CHECK_STR(favourites_of(&d), BASIT ":1 gone-recitation:1 " MISHARY ":2 " HUSARY ":50");
+    CHECK_STR(favourites_of(&d), BASIT ":1 gone-recitation:1 " MUAIQLY ":2 " HUSARY ":50");
     browse(&u, &d, 1);
     press(&u, KEY_R1, 2);
     u.focus[TAB_FAVOURITES] = 2;
     CHECK_ACTION(ui_key(&u, KEY_CROSS), UA_PLAY, 0, 0, "");
-    CHECK_STR(queue_of(&u, SURAH_COUNT, &start), BASIT ":1 " MISHARY ":2");
+    CHECK_STR(queue_of(&u, SURAH_COUNT, &start), BASIT ":1 " MUAIQLY ":2");
     CHECK_EQ_INT(start, 1);
     u.focus[TAB_FAVOURITES] = 1;
     CHECK_EQ_INT(ui_key(&u, KEY_CROSS).kind, UA_NONE);
@@ -522,7 +522,7 @@ static void play_lists(void)
     u.focus[TAB_DOWNLOADS] = 2;
     CHECK_ACTION(ui_key(&u, KEY_CROSS), UA_PLAY, 0, 0, "");
     CHECK_STR(queue_of(&u, SURAH_COUNT, &start),
-              HUSARY ":112 " MISHARY ":1 " MISHARY ":2 " MISHARY ":3 " MISHARY ":4");
+              HUSARY ":112 " MUAIQLY ":1 " MUAIQLY ":2 " MUAIQLY ":3 " MUAIQLY ":4");
     CHECK_EQ_INT(start, 2);
     done(&u, &d);
 }
@@ -537,7 +537,7 @@ static void choose_reciter(void)
     browse(&u, &d, 1);
     u.focus[TAB_SURAHS] = 6;
     ui_key(&u, KEY_R1);
-    CHECK_STR(reciters_of(&u), BASIT " " HUSARY " " MISHARY " " YASSIN);
+    CHECK_STR(reciters_of(&u), BASIT " " HUSARY " " MUAIQLY " " YASSIN);
     ui_key(&u, KEY_DOWN);
     CHECK_ACTION(ui_key(&u, KEY_CROSS), UA_RECITATION, 0, 0, "");
     CHECK_STR(u.recitation, HUSARY);
@@ -562,14 +562,14 @@ static void circle_confirms(void)
     browse(&u, &d, 0);
     CHECK_EQ_INT(ui_key(&u, KEY_CROSS).kind, UA_NONE); /* nothing to stop */
     CHECK_EQ_INT(ui_key(&u, KEY_CIRCLE).kind, UA_PLAY);
-    set_status(&u, QR_STATE_PLAYING, MISHARY, 1);
+    set_status(&u, QR_STATE_PLAYING, MUAIQLY, 1);
     CHECK_ACTION(ui_key(&u, KEY_CIRCLE), UA_COMMAND, QR_CMD_TOGGLE_PAUSE, 0, "");
     CHECK_ACTION(ui_key(&u, KEY_CROSS), UA_COMMAND, QR_CMD_STOP, 0, "");
     ui_key(&u, KEY_OPTIONS);
     CHECK_EQ_INT(ui_key(&u, KEY_CROSS).kind, UA_REDRAW);
     CHECK_EQ_INT(u.menu_open, 0);
     ui_key(&u, KEY_OPTIONS);
-    CHECK_ACTION(ui_key(&u, KEY_CIRCLE), UA_FAVOURITES, 0, 0, MISHARY ":1");
+    CHECK_ACTION(ui_key(&u, KEY_CIRCLE), UA_FAVOURITES, 0, 0, MUAIQLY ":1");
     ui_key(&u, KEY_R1);
     CHECK_EQ_INT(ui_key(&u, KEY_CIRCLE).kind, UA_RECITATION);
     CHECK_STR(u.recitation, BASIT);
@@ -586,16 +586,16 @@ static void favourites(void)
     make_data(&d);
     browse(&u, &d, 1);
     u.focus[TAB_SURAHS] = 2;
-    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MISHARY ":3");
-    CHECK(data_is_favourite(&d, MISHARY, 3));
+    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MUAIQLY ":3");
+    CHECK(data_is_favourite(&d, MUAIQLY, 3));
     u.focus[TAB_SURAHS] = 0;
-    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MISHARY ":1");
+    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MUAIQLY ":1");
     ui_choose_recitation(&u, BASIT);
     CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, BASIT ":1");
-    CHECK_STR(favourites_of(&d), BASIT ":1 " MISHARY ":1 " MISHARY ":3");
+    CHECK_STR(favourites_of(&d), BASIT ":1 " MUAIQLY ":1 " MUAIQLY ":3");
     CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, BASIT ":1");
     CHECK(!data_is_favourite(&d, BASIT, 1));
-    CHECK_STR(favourites_of(&d), MISHARY ":1 " MISHARY ":3");
+    CHECK_STR(favourites_of(&d), MUAIQLY ":1 " MUAIQLY ":3");
     /* A surah the reciter lacks cannot be one. */
     ui_choose_recitation(&u, HUSARY);
     u.focus[TAB_SURAHS] = 3;
@@ -605,10 +605,10 @@ static void favourites(void)
     /* On Favourites: the last row taken out, the focus goes up. */
     press(&u, KEY_R1, 2);
     ui_key(&u, KEY_DOWN);
-    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MISHARY ":3");
+    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MUAIQLY ":3");
     CHECK_EQ_INT(d.nfav, 1);
     CHECK_EQ_INT(u.focus[TAB_FAVOURITES], 0);
-    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MISHARY ":1");
+    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MUAIQLY ":1");
     CHECK_EQ_INT(d.nfav, 0);
     CHECK_EQ_INT(ui_key(&u, KEY_TRIANGLE).kind, UA_NONE);
     done(&u, &d);
@@ -629,14 +629,14 @@ static void playback_keys(void)
     for(size_t i = 0; i < sizeof(kKeys) / sizeof(kKeys[0]); i++)
     {
         CHECK_EQ_INT(ui_key(&u, kKeys[i]).kind, UA_NONE);
-        set_status(&u, QR_STATE_STOPPED, MISHARY, 1);
+        set_status(&u, QR_STATE_STOPPED, MUAIQLY, 1);
         CHECK_EQ_INT(ui_key(&u, kKeys[i]).kind, UA_NONE);
         set_status(&u, QR_STATE_PLAYING, "", 0);
         CHECK_EQ_INT(ui_key(&u, kKeys[i]).kind, UA_NONE);
         u.have_status = 0;
     }
 
-    set_status(&u, QR_STATE_PLAYING, MISHARY, 1);
+    set_status(&u, QR_STATE_PLAYING, MUAIQLY, 1);
     ui_key(&u, KEY_R1);
     CHECK_ACTION(ui_key(&u, KEY_SQUARE), UA_COMMAND, QR_CMD_TOGGLE_PAUSE, 0, "");
     CHECK_ACTION(ui_key(&u, KEY_CIRCLE), UA_COMMAND, QR_CMD_STOP, 0, "");
@@ -649,7 +649,7 @@ static void playback_keys(void)
     u.seek_forward_s = 90;
     CHECK_ACTION(ui_key(&u, KEY_LSTICK_LEFT), UA_COMMAND, QR_CMD_SEEK, -15000, "");
     CHECK_ACTION(ui_key(&u, KEY_LSTICK_RIGHT), UA_COMMAND, QR_CMD_SEEK, 90000, "");
-    set_status(&u, QR_STATE_PAUSED, MISHARY, 1);
+    set_status(&u, QR_STATE_PAUSED, MUAIQLY, 1);
     CHECK_ACTION(ui_key(&u, KEY_SQUARE), UA_COMMAND, QR_CMD_TOGGLE_PAUSE, 0, "");
     done(&u, &d);
 }
@@ -672,7 +672,7 @@ static void search_lists(void)
     int surah;
     CHECK_ACTION(ui_key(&u, KEY_R3), UA_SEARCH, 0, TAB_SURAHS, "");
     ui_search(&u, "baqara");
-    CHECK(ui_focused_track(&u, &id, &surah) && surah == 2 && !strcmp(id, MISHARY));
+    CHECK(ui_focused_track(&u, &id, &surah) && surah == 2 && !strcmp(id, MUAIQLY));
     CHECK(!ui_row_track(&u, TAB_SURAHS, 1, &id, &surah));
     fake_font_clear();
     ui_draw(&u, &c);
@@ -810,7 +810,7 @@ static void volume(void)
     browse(&u, &d, 1);
     CHECK_EQ_INT(ui_volume(&u), 70); /* before any status */
     CHECK_ACTION(ui_key(&u, KEY_RIGHT), UA_COMMAND, QR_CMD_VOLUME, 75, "");
-    set_status(&u, QR_STATE_PLAYING, MISHARY, 1); /* 70: behind */
+    set_status(&u, QR_STATE_PLAYING, MUAIQLY, 1); /* 70: behind */
     CHECK_EQ_INT(ui_volume(&u), 75);
     CHECK_ACTION(ui_key(&u, KEY_RIGHT), UA_COMMAND, QR_CMD_VOLUME, 80, "");
     set_volume(&u, 75);
@@ -918,13 +918,13 @@ static void menu_actions(void)
     put_files(&d);
     browse(&u, &d, 1);
     u.focus[TAB_SURAHS] = 4; /* surah 5, no file */
-    CHECK_ACTION(menu_pick(&u, MENU_DOWNLOAD), UA_COMMAND, QR_CMD_DOWNLOAD, 0, MISHARY ":5");
+    CHECK_ACTION(menu_pick(&u, MENU_DOWNLOAD), UA_COMMAND, QR_CMD_DOWNLOAD, 0, MUAIQLY ":5");
     CHECK_EQ_INT(u.menu_open, 0);
     u.focus[TAB_SURAHS] = 1; /* downloading */
-    CHECK_ACTION(menu_pick(&u, MENU_CANCEL), UA_COMMAND, QR_CMD_CANCEL, 0, MISHARY ":2");
+    CHECK_ACTION(menu_pick(&u, MENU_CANCEL), UA_COMMAND, QR_CMD_CANCEL, 0, MUAIQLY ":2");
     u.focus[TAB_SURAHS] = 3; /* failed: again, or forget it */
-    CHECK_ACTION(menu_pick(&u, MENU_DOWNLOAD), UA_COMMAND, QR_CMD_DOWNLOAD, 0, MISHARY ":4");
-    CHECK_ACTION(menu_pick(&u, MENU_CANCEL), UA_COMMAND, QR_CMD_CANCEL, 0, MISHARY ":4");
+    CHECK_ACTION(menu_pick(&u, MENU_DOWNLOAD), UA_COMMAND, QR_CMD_DOWNLOAD, 0, MUAIQLY ":4");
+    CHECK_ACTION(menu_pick(&u, MENU_CANCEL), UA_COMMAND, QR_CMD_CANCEL, 0, MUAIQLY ":4");
     u.focus[TAB_SURAHS] = 0; /* whole */
     /* A download deleted is asked first, cancel focused: back, or cancel
        confirmed, keeps it. */
@@ -940,16 +940,16 @@ static void menu_actions(void)
     CHECK_EQ_INT(ui_key(&u, KEY_DOWN).kind, UA_NONE);
     CHECK_EQ_INT(ui_key(&u, KEY_UP).kind, UA_REDRAW);
     CHECK_EQ_INT(ui_key(&u, KEY_UP).kind, UA_NONE);
-    CHECK_ACTION(ui_key(&u, confirm_key(&u)), UA_DELETE, 0, 0, MISHARY ":1");
+    CHECK_ACTION(ui_key(&u, confirm_key(&u)), UA_DELETE, 0, 0, MUAIQLY ":1");
     CHECK_EQ_INT(d.nfiles, 5); /* app/main.c deletes it */
-    CHECK_ACTION(menu_pick(&u, MENU_FAVOURITE), UA_FAVOURITES, 0, 0, MISHARY ":1");
-    CHECK(data_is_favourite(&d, MISHARY, 1));
-    CHECK_ACTION(menu_pick(&u, MENU_DOWNLOAD_ALL), UA_COMMAND, QR_CMD_DOWNLOAD, 0, MISHARY ":0");
+    CHECK_ACTION(menu_pick(&u, MENU_FAVOURITE), UA_FAVOURITES, 0, 0, MUAIQLY ":1");
+    CHECK(data_is_favourite(&d, MUAIQLY, 1));
+    CHECK_ACTION(menu_pick(&u, MENU_DOWNLOAD_ALL), UA_COMMAND, QR_CMD_DOWNLOAD, 0, MUAIQLY ":0");
     /* On Reciters: the focused one, not chosen for it. */
     ui_key(&u, KEY_R1);
     ui_key(&u, KEY_DOWN);
     CHECK_ACTION(menu_pick(&u, MENU_DOWNLOAD_ALL), UA_COMMAND, QR_CMD_DOWNLOAD, 0, HUSARY ":0");
-    CHECK_STR(u.recitation, MISHARY);
+    CHECK_STR(u.recitation, MUAIQLY);
     CHECK_EQ_INT(u.tab, TAB_RECITERS);
 
     /* Seven items (downloads under way: "cancel all"): ↑/↓ stop at the
@@ -990,14 +990,14 @@ static void riwaya_filter(void)
     menu_go(&u, MENU_RIWAYA);
     CHECK_ACTION(ui_key(&u, KEY_RIGHT), UA_REDRAW, 0, 0, "");
     CHECK_STR(u.riwaya, "hafs");
-    CHECK_STR(reciters_of(&u), BASIT " " MISHARY);
+    CHECK_STR(reciters_of(&u), BASIT " " MUAIQLY);
     CHECK_EQ_INT(u.focus[TAB_RECITERS], 0);
     ui_key(&u, KEY_RIGHT);
     CHECK_STR(u.riwaya, "warsh");
     CHECK_STR(reciters_of(&u), HUSARY " " YASSIN);
     ui_key(&u, KEY_RIGHT);
     CHECK_STR(u.riwaya, "");
-    CHECK_STR(reciters_of(&u), BASIT " " HUSARY " " MISHARY " " YASSIN);
+    CHECK_STR(reciters_of(&u), BASIT " " HUSARY " " MUAIQLY " " YASSIN);
     ui_key(&u, KEY_LEFT);
     CHECK_STR(u.riwaya, "warsh");
     ui_key(&u, KEY_LEFT);
@@ -1022,15 +1022,15 @@ static void riwaya_filter(void)
    first, and round again both ways (UA_FAVOURITES: to save). */
 static void favourite_order(void)
 {
-#define BY_SURAH   MISHARY ":1 " YASSIN ":1 " BASIT ":2 " MISHARY ":2"
-#define BY_RECITER BASIT ":2 " MISHARY ":1 " MISHARY ":2 " YASSIN ":1"
-#define BY_ADDED   YASSIN ":1 " MISHARY ":2 " MISHARY ":1 " BASIT ":2"
+#define BY_SURAH   MUAIQLY ":1 " YASSIN ":1 " BASIT ":2 " MUAIQLY ":2"
+#define BY_RECITER BASIT ":2 " MUAIQLY ":1 " MUAIQLY ":2 " YASSIN ":1"
+#define BY_ADDED   YASSIN ":1 " MUAIQLY ":2 " MUAIQLY ":1 " BASIT ":2"
     struct data d;
     struct ui u;
     make_data(&d);
-    put_favourite(&d, MISHARY, 2, 300);
+    put_favourite(&d, MUAIQLY, 2, 300);
     put_favourite(&d, BASIT, 2, 100);
-    put_favourite(&d, MISHARY, 1, 200);
+    put_favourite(&d, MUAIQLY, 1, 200);
     put_favourite(&d, YASSIN, 1, 400);
     CHECK_STR(favourites_of(&d), BY_SURAH);
     browse(&u, &d, 1);
@@ -1208,7 +1208,7 @@ static void seek_steps(void)
     CHECK_EQ_INT(seek_step(&u, KEY_LEFT, 0, &u.seek_forward_s), 9);
     CHECK_EQ_INT(u.seek_back_s, 600);
     ui_key(&u, KEY_OPTIONS);
-    set_status(&u, QR_STATE_PLAYING, MISHARY, 1);
+    set_status(&u, QR_STATE_PLAYING, MUAIQLY, 1);
     CHECK_EQ_INT(ui_key(&u, KEY_LSTICK_LEFT).arg, -600000);
     CHECK_EQ_INT(ui_key(&u, KEY_LSTICK_RIGHT).arg, 9000);
     CHECK_EQ_INT(ui_key(&u, KEY_LSTICK_RIGHT).command, QR_CMD_SEEK);
@@ -1402,9 +1402,9 @@ static void data_changed(void)
     struct ui u;
     make_data(&d);
     put_files(&d);
-    put_favourite(&d, MISHARY, 1, 0);
-    put_favourite(&d, MISHARY, 2, 0);
-    put_favourite(&d, MISHARY, 3, 0);
+    put_favourite(&d, MUAIQLY, 1, 0);
+    put_favourite(&d, MUAIQLY, 2, 0);
+    put_favourite(&d, MUAIQLY, 3, 0);
     browse(&u, &d, 1);
     u.focus[TAB_SURAHS] = 100;
     u.focus[TAB_RECITERS] = 3;
@@ -1425,8 +1425,8 @@ static void data_changed(void)
     ui_choose_recitation(&u, BASIT);
     load_catalog(&d, kTwo, 2);
     ui_data_changed(&u);
-    CHECK_STR(u.recitation, MISHARY);
-    CHECK_STR(reciters_of(&u), MISHARY " " YASSIN);
+    CHECK_STR(u.recitation, MUAIQLY);
+    CHECK_STR(reciters_of(&u), MUAIQLY " " YASSIN);
     CHECK_EQ_INT(u.focus[TAB_RECITERS], 1);
     /* Without the default one: the first, by reciter. */
     load_catalog(&d, kWarsh, 2);
@@ -1439,9 +1439,9 @@ static void data_changed(void)
     ui_choose_recitation(&u, YASSIN);
     CHECK_STR(u.recitation, YASSIN);
     ui_choose_recitation(&u, "nobody");
-    CHECK_STR(u.recitation, MISHARY);
+    CHECK_STR(u.recitation, MUAIQLY);
     ui_choose_recitation(&u, "");
-    CHECK_STR(u.recitation, MISHARY);
+    CHECK_STR(u.recitation, MUAIQLY);
     load_catalog(&d, kWarsh, 2);
     ui_data_changed(&u);
     ui_choose_recitation(&u, "nobody");
@@ -1476,12 +1476,12 @@ static void hints(void)
     struct data d;
     struct ui u;
     make_data(&d);
-    put_favourite(&d, MISHARY, 2, 0);
+    put_favourite(&d, MUAIQLY, 2, 0);
     browse(&u, &d, 1);
     CHECK_STR(hints_of(&u), "Volume|Menu|Play|Add favourite|Lists|Page by page");
-    set_status(&u, QR_STATE_PLAYING, MISHARY, 1);
+    set_status(&u, QR_STATE_PLAYING, MUAIQLY, 1);
     CHECK_STR(hints_of(&u), "Pause|Stop|Previous / next|Volume|Menu|Add favourite|" SEEK_10 "|Lists|Page by page");
-    set_status(&u, QR_STATE_PAUSED, MISHARY, 1);
+    set_status(&u, QR_STATE_PAUSED, MUAIQLY, 1);
     ui_key(&u, KEY_DOWN);
     CHECK_STR(hints_of(&u),
               "Resume|Stop|Previous / next|Volume|Menu|Play|Remove favourite|" SEEK_10 "|Lists|Page by page");
@@ -1555,12 +1555,12 @@ static void drawing(void)
         return;
     make_data(&d);
     put_files(&d);
-    put_favourite(&d, MISHARY, 2, 0);
+    put_favourite(&d, MUAIQLY, 2, 0);
     put_favourite(&d, "gone-recitation", 1, 0);
     d.disk_bytes = 3500000000u; /* in GB */
     browse(&u, &d, 1);
     u.service_up = 1;
-    set_status(&u, QR_STATE_PLAYING, MISHARY, 2);
+    set_status(&u, QR_STATE_PLAYING, MUAIQLY, 2);
     u.focus[TAB_SURAHS] = 113;
     ui_draw(&u, &c);
     CHECK(u.page_rows > 1); /* the page the right stick moves */
@@ -1737,15 +1737,15 @@ static void favourite_reciters(void)
     u.tab = TAB_RECITERS;
     CHECK_EQ_INT(u.reciters_favs, 0);
     CHECK_EQ_INT(u.nreciters, 4);
-    u.focus[TAB_RECITERS] = 2; /* MISHARY */
+    u.focus[TAB_RECITERS] = 2; /* MUAIQLY */
     CHECK_STR(hints_of(&u), "Volume|Menu|Choose|Add favourite|Lists|Page by page");
-    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MISHARY);
+    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MUAIQLY);
     CHECK_EQ_INT(u.reciters_favs, 1);
     CHECK_EQ_INT(u.nreciters, 5);
-    CHECK_STR(d.catalog.list[u.reciters[0]].id, MISHARY);
-    /* Still on MISHARY, a row lower: the favourite came above it. */
+    CHECK_STR(d.catalog.list[u.reciters[0]].id, MUAIQLY);
+    /* Still on MUAIQLY, a row lower: the favourite came above it. */
     CHECK_EQ_INT(u.focus[TAB_RECITERS], 3);
-    CHECK_STR(d.catalog.list[u.reciters[3]].id, MISHARY);
+    CHECK_STR(d.catalog.list[u.reciters[3]].id, MUAIQLY);
     CHECK_STR(hints_of(&u), "Volume|Menu|Choose|Remove favourite|Lists|Page by page");
 
     /* From the menu too, and in the order added. */
@@ -1754,17 +1754,17 @@ static void favourite_reciters(void)
     ui_key(&u, KEY_OPTIONS);
     CHECK_ACTION(menu_pick(&u, MENU_FAVOURITE), UA_FAVOURITES, 0, 0, BASIT);
     CHECK_EQ_INT(d.nfav_reciters, 2);
-    CHECK_STR(d.fav_reciters[0], MISHARY);
+    CHECK_STR(d.fav_reciters[0], MUAIQLY);
     CHECK_STR(d.fav_reciters[1], BASIT);
     /* The favourites at the top are in the catalog's order. */
     CHECK_EQ_INT(u.reciters_favs, 2);
     CHECK_STR(d.catalog.list[u.reciters[0]].id, BASIT);
-    CHECK_STR(d.catalog.list[u.reciters[1]].id, MISHARY);
+    CHECK_STR(d.catalog.list[u.reciters[1]].id, MUAIQLY);
 
     /* Choosing a favourite at the top chooses that reciter. */
     u.focus[TAB_RECITERS] = 1;
     CHECK_ACTION(ui_key(&u, confirm_key(&u)), UA_RECITATION, 0, 0, "");
-    CHECK_STR(u.recitation, MISHARY);
+    CHECK_STR(u.recitation, MUAIQLY);
     u.tab = TAB_RECITERS;
 
     /* Only the riwaya shown: warsh has no favourite. */
@@ -1789,13 +1789,13 @@ static void favourite_reciters(void)
     CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, BASIT);
     CHECK_EQ_INT(u.reciters_favs, 1);
     CHECK_EQ_INT(u.focus[TAB_RECITERS], 0);
-    CHECK_STR(d.catalog.list[u.reciters[0]].id, MISHARY);
+    CHECK_STR(d.catalog.list[u.reciters[0]].id, MUAIQLY);
     /* Out from every reciter: still on it. */
-    u.focus[TAB_RECITERS] = 3; /* MISHARY, in every reciter */
-    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MISHARY);
+    u.focus[TAB_RECITERS] = 3; /* MUAIQLY, in every reciter */
+    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MUAIQLY);
     CHECK_EQ_INT(u.reciters_favs, 0);
     CHECK_EQ_INT(u.nreciters, 4);
-    CHECK_STR(d.catalog.list[u.reciters[u.focus[TAB_RECITERS]]].id, MISHARY);
+    CHECK_STR(d.catalog.list[u.reciters[u.focus[TAB_RECITERS]]].id, MUAIQLY);
     done(&u, &d);
 }
 
@@ -1811,8 +1811,8 @@ static void files_listed(void)
         CHECK(!"build with -DQR_ROOT='\"/tmp/...\"' (build/build.sh does)");
         return;
     }
-    CHECK(system("rm -rf " QR_ROOT " && mkdir -p " QR_HOME " " QR_DATA "/" MISHARY) == 0);
-    FILE* f = fopen(QR_DATA "/" MISHARY "/001.mp3", "wb");
+    CHECK(system("rm -rf " QR_ROOT " && mkdir -p " QR_HOME " " QR_DATA "/" MUAIQLY) == 0);
+    FILE* f = fopen(QR_DATA "/" MUAIQLY "/001.mp3", "wb");
     CHECK(f && fwrite("abc", 1, 3, f) == 3);
     if(f)
         fclose(f);
@@ -1821,8 +1821,8 @@ static void files_listed(void)
     CHECK(f != NULL);
     if(f)
     {
-        fputs(QR_DATA "/" MISHARY "/002.mp3 1 1000 4000\n" QR_DATA "/" BASIT "/003.mp3 0 0 -1\n" QR_DATA "/" BASIT
-                      "/004.mp3 3 10 20\n" QR_DATA "/" MISHARY "/001.mp3 1 1 3\nnot a line\n",
+        fputs(QR_DATA "/" MUAIQLY "/002.mp3 1 1000 4000\n" QR_DATA "/" BASIT "/003.mp3 0 0 -1\n" QR_DATA "/" BASIT
+                      "/004.mp3 3 10 20\n" QR_DATA "/" MUAIQLY "/001.mp3 1 1 3\nnot a line\n",
               f);
         fclose(f);
     }
@@ -1831,15 +1831,15 @@ static void files_listed(void)
     make_data(&d);
     data_load_files(&d);
     CHECK_EQ_INT(d.nfiles, 4);
-    const struct file_item* x = data_file(&d, MISHARY, 1);
+    const struct file_item* x = data_file(&d, MUAIQLY, 1);
     CHECK(x && x->state == FILE_WHOLE && x->size == 3); /* on disk: whole, whatever the list says */
-    x = data_file(&d, MISHARY, 2);
+    x = data_file(&d, MUAIQLY, 2);
     CHECK(x && x->state == FILE_ACTIVE && x->held == 1000 && x->size == 4000);
     x = data_file(&d, BASIT, 3);
     CHECK(x && x->state == FILE_WAITING && x->size == -1);
     x = data_file(&d, BASIT, 4);
     CHECK(x && x->state == FILE_FAILED);
-    /* In the catalog's order, then by surah: BASIT 3, 4, MISHARY 1, 2. */
+    /* In the catalog's order, then by surah: BASIT 3, 4, MUAIQLY 1, 2. */
     browse(&u, &d, 1);
     u.tab = TAB_DOWNLOADS;
     u.focus[TAB_DOWNLOADS] = 3;
@@ -1850,15 +1850,15 @@ static void files_listed(void)
     ui_key(&u, KEY_OPTIONS);
     CHECK_ACTION(menu_pick(&u, MENU_CANCEL_ALL), UA_COMMAND, QR_CMD_CANCEL, 0, "*");
     uint64_t bytes = d.disk_bytes;
-    data_forget_file(&d, MISHARY, 1);
-    CHECK(data_file(&d, MISHARY, 1) == NULL);
+    data_forget_file(&d, MUAIQLY, 1);
+    CHECK(data_file(&d, MUAIQLY, 1) == NULL);
     CHECK_EQ_INT(d.nfiles, 3);
     CHECK_EQ_INT(d.disk_bytes, bytes - 3);
-    CHECK(access(QR_DATA "/" MISHARY "/001.mp3", F_OK) == 0);
+    CHECK(access(QR_DATA "/" MUAIQLY "/001.mp3", F_OK) == 0);
     data_load_files(&d);
-    CHECK_EQ_INT(data_delete_file(&d, MISHARY, 1), 0);
-    CHECK(data_file(&d, MISHARY, 1) == NULL);
-    CHECK(access(QR_DATA "/" MISHARY "/001.mp3", F_OK) != 0);
+    CHECK_EQ_INT(data_delete_file(&d, MUAIQLY, 1), 0);
+    CHECK(data_file(&d, MUAIQLY, 1) == NULL);
+    CHECK(access(QR_DATA "/" MUAIQLY "/001.mp3", F_OK) != 0);
     ui_data_changed(&u);
     done(&u, &d);
     CHECK(system("rm -rf " QR_ROOT) == 0);
@@ -1974,12 +1974,12 @@ static void recent_tab(void)
     struct ui u;
     make_data(&d);
     put_recent(&d, BASIT, 18, 61000);
-    put_recent(&d, MISHARY, 2, 0);
+    put_recent(&d, MUAIQLY, 2, 0);
     put_recent(&d, HUSARY, 3, 0);
     browse(&u, &d, 1);
     ui_key(&u, KEY_L1);
     CHECK_EQ_INT(u.tab, TAB_RECENT);
-    CHECK_STR(rows_of(&u), BASIT ":18 " MISHARY ":2 " HUSARY ":3");
+    CHECK_STR(rows_of(&u), BASIT ":18 " MUAIQLY ":2 " HUSARY ":3");
     CHECK_EQ_INT(ui_key(&u, confirm_key(&u)).kind, UA_PLAY);
     size_t start;
     const char* q = queue_of(&u, SURAH_COUNT, &start);
@@ -2010,22 +2010,22 @@ static void favourite_filter(void)
     struct ui u;
     make_data(&d);
     put_files(&d);
-    put_favourite(&d, MISHARY, 1, 0); /* whole */
-    put_favourite(&d, MISHARY, 2, 0); /* downloading */
-    put_favourite(&d, MISHARY, 5, 0); /* no file */
+    put_favourite(&d, MUAIQLY, 1, 0); /* whole */
+    put_favourite(&d, MUAIQLY, 2, 0); /* downloading */
+    put_favourite(&d, MUAIQLY, 5, 0); /* no file */
     put_favourite(&d, HUSARY, 112, 0); /* whole */
     browse(&u, &d, 1);
     press(&u, KEY_R1, 2);
-    CHECK_STR(rows_of(&u), MISHARY ":1 " MISHARY ":2 " MISHARY ":5 " HUSARY ":112");
+    CHECK_STR(rows_of(&u), MUAIQLY ":1 " MUAIQLY ":2 " MUAIQLY ":5 " HUSARY ":112");
     CHECK_EQ_INT(ui_key(&u, KEY_OPTIONS).kind, UA_REDRAW);
     menu_go(&u, MENU_FILTER);
     CHECK_EQ_INT(ui_menu_value_row(&u), 1);
     CHECK_ACTION(ui_key(&u, KEY_RIGHT), UA_FAVOURITES, 0, 0, "");
     CHECK_EQ_INT(u.fav_filter, FAV_SHOW_DOWNLOADED);
-    CHECK_STR(rows_of(&u), MISHARY ":1 " HUSARY ":112");
+    CHECK_STR(rows_of(&u), MUAIQLY ":1 " HUSARY ":112");
     ui_key(&u, KEY_RIGHT);
     CHECK_EQ_INT(u.fav_filter, FAV_SHOW_NOT_DOWNLOADED);
-    CHECK_STR(rows_of(&u), MISHARY ":2 " MISHARY ":5");
+    CHECK_STR(rows_of(&u), MUAIQLY ":2 " MUAIQLY ":5");
     ui_key(&u, KEY_RIGHT);
     CHECK_EQ_INT(u.fav_filter, FAV_SHOW_ALL);
     ui_key(&u, KEY_LEFT);
@@ -2034,15 +2034,15 @@ static void favourite_filter(void)
     ui_key(&u, KEY_OPTIONS);
     /* What shows plays. */
     size_t start;
-    CHECK_STR(queue_of(&u, SURAH_COUNT, &start), MISHARY ":2 " MISHARY ":5");
+    CHECK_STR(queue_of(&u, SURAH_COUNT, &start), MUAIQLY ":2 " MUAIQLY ":5");
     /* Its download done, Al-Baqarah leaves the others. */
     for(size_t i = 0; i < d.nfiles; i++)
-        if(d.files[i].surah == 2 && !strcmp(d.files[i].id, MISHARY))
+        if(d.files[i].surah == 2 && !strcmp(d.files[i].id, MUAIQLY))
             d.files[i].state = FILE_WHOLE;
     ui_data_changed(&u);
-    CHECK_STR(rows_of(&u), MISHARY ":5");
+    CHECK_STR(rows_of(&u), MUAIQLY ":5");
     /* △ on the last one shown: none left, the favourites still there. */
-    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MISHARY ":5");
+    CHECK_ACTION(ui_key(&u, KEY_TRIANGLE), UA_FAVOURITES, 0, 0, MUAIQLY ":5");
     CHECK_EQ_INT((int)ui_row_count(&u, TAB_FAVOURITES), 0);
     CHECK_EQ_INT((int)d.nfav, 3);
     /* The order changed keeps the rows in step. */
@@ -2054,7 +2054,7 @@ static void favourite_filter(void)
         ui_key(&u, KEY_UP);
     CHECK_ACTION(ui_key(&u, KEY_RIGHT), UA_FAVOURITES, 0, 0, "");
     CHECK_EQ_INT(d.fav_order, FAV_BY_RECITER);
-    CHECK_STR(rows_of(&u), HUSARY ":112 " MISHARY ":1 " MISHARY ":2");
+    CHECK_STR(rows_of(&u), HUSARY ":112 " MUAIQLY ":1 " MUAIQLY ":2");
     ui_key(&u, KEY_OPTIONS);
     done(&u, &d);
 }
@@ -2068,17 +2068,17 @@ static void selecting(void)
     struct ui u;
     make_data(&d);
     put_files(&d);
-    put_favourite(&d, MISHARY, 1, 0);
+    put_favourite(&d, MUAIQLY, 1, 0);
     browse(&u, &d, 1);
     CHECK_ACTION(menu_pick(&u, MENU_SELECT), UA_REDRAW, 0, 0, "");
     CHECK_EQ_INT(u.selecting, 1);
-    CHECK(ui_picked(&u, MISHARY, 1));
+    CHECK(ui_picked(&u, MUAIQLY, 1));
     u.focus[TAB_SURAHS] = 1; /* downloading */
     CHECK_EQ_INT(ui_key(&u, confirm_key(&u)).kind, UA_REDRAW);
     u.focus[TAB_SURAHS] = 4; /* no file */
     ui_key(&u, confirm_key(&u));
     ui_key(&u, confirm_key(&u));
-    CHECK(!ui_picked(&u, MISHARY, 5));
+    CHECK(!ui_picked(&u, MUAIQLY, 5));
     ui_key(&u, confirm_key(&u));
     CHECK_EQ_INT((int)u.npicks, 3);
     CHECK_STR(hints_of(&u), "Done|Volume|Actions|Deselect|Lists|Page by page");
@@ -2090,7 +2090,7 @@ static void selecting(void)
     CHECK_EQ_INT((int)d.nfav, 1);
     /* Downloads go at once, for the rows without a file. */
     CHECK_ACTION(menu_pick(&u, MENU_SEL_DOWNLOAD), UA_SELECTION, 0, QR_SEL_DOWNLOAD, "");
-    CHECK_STR(batch_of(&u), MISHARY ":5");
+    CHECK_STR(batch_of(&u), MUAIQLY ":5");
     CHECK_EQ_INT(u.selecting, 0);
     CHECK_EQ_INT((int)u.npicks, 0);
 
@@ -2106,11 +2106,11 @@ static void selecting(void)
     CHECK_STR(hints_of(&u), "OK|Cancel");
     ui_key(&u, back_key(&u));
     CHECK_EQ_INT(u.selecting, 1);
-    CHECK(!data_is_favourite(&d, MISHARY, 5));
+    CHECK(!data_is_favourite(&d, MUAIQLY, 5));
     menu_pick(&u, MENU_SEL_FAVOURITE);
     CHECK_ACTION(ui_key(&u, confirm_key(&u)), UA_SELECTION, 0, QR_SEL_FAVOURITE, "");
-    CHECK_STR(batch_of(&u), MISHARY ":5");
-    CHECK(data_is_favourite(&d, MISHARY, 5));
+    CHECK_STR(batch_of(&u), MUAIQLY ":5");
+    CHECK(data_is_favourite(&d, MUAIQLY, 5));
     CHECK_EQ_INT(u.selecting, 0);
 
     /* Removing from a mix is asked too, cancel focused. */
@@ -2128,7 +2128,7 @@ static void selecting(void)
     menu_pick(&u, MENU_SEL_UNFAVOURITE);
     ui_key(&u, KEY_UP);
     CHECK_ACTION(ui_key(&u, confirm_key(&u)), UA_SELECTION, 0, QR_SEL_UNFAVOURITE, "");
-    CHECK_STR(batch_of(&u), MISHARY ":1 " MISHARY ":5");
+    CHECK_STR(batch_of(&u), MUAIQLY ":1 " MUAIQLY ":5");
     CHECK_EQ_INT((int)d.nfav, 0);
 
     /* Three of a kind go without a question, four are asked. */
