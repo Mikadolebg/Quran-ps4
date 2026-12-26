@@ -161,31 +161,32 @@ static void save(struct ui* u, const char* dir, const char* name)
 }
 
 /* The recitations the scenarios use, from the real catalog. */
-#define ALAFASY  "mishary-rashid-alafasy-hafs-murattal"
+#define MUAIQLY  "maher-al-muaiqly-hafs-murattal"
 #define BASIT    "abdul-basit-abdul-samad-hafs-mujawwad"
 #define HUSARY_W "mahmoud-khalil-al-husary-warsh-murattal"
 #define SUDAIS   "abdul-rahman-al-sudais-hafs-murattal"
+#define GHAMDI   "saad-al-ghamdi-hafs-murattal"
 #define PARTIAL  "abdullah-al-burimi-hafs-murattal" /* 1, 19, 23-25... */
 
 static struct favourite kFav[] = {
-    {ALAFASY, 18, 1734000000}, {ALAFASY, 36, 1734100000}, {BASIT, 55, 1734200000},
+    {MUAIQLY, 18, 1734000000}, {MUAIQLY, 36, 1734100000}, {BASIT, 55, 1734200000},
     {HUSARY_W, 1, 1734300000}, {SUDAIS, 67, 1734400000}, {SUDAIS, 112, 1734500000},
 };
 /* In the app's order: the catalog's (by reciter), then the surah. */
 static struct file_item kFiles[] = {
     {BASIT, 55, FILE_FAILED, 1048576, 28311552},   {SUDAIS, 1, FILE_WHOLE, 802816, 802816},
-    {SUDAIS, 112, FILE_WHOLE, 196608, 196608},     {ALAFASY, 18, FILE_WHOLE, 19212288, 19212288},
-    {ALAFASY, 36, FILE_ACTIVE, 4718592, 11010048}, {ALAFASY, 67, FILE_WAITING, 0, -1},
+    {SUDAIS, 112, FILE_WHOLE, 196608, 196608},     {MUAIQLY, 18, FILE_WHOLE, 11170388, 11170388},
+    {MUAIQLY, 36, FILE_ACTIVE, 2359296, 5602543},  {MUAIQLY, 67, FILE_WAITING, 0, -1},
 };
 
-static char kFavReciters[][QR_ID_MAX] = {ALAFASY, BASIT};
+static char kFavReciters[][QR_ID_MAX] = {MUAIQLY, BASIT};
 
 /* Played lately, the latest first: Al-Kahf playing, three left partway. */
 static const struct recent kRecent[] = {
-    {ALAFASY, 18, 0, 1873000},       {"maher-al-muaiqly-hafs-murattal", 2, 1421000, 9180000},
+    {MUAIQLY, 18, 0, 1393000},       {GHAMDI, 2, 1421000, 9180000},
     {BASIT, 55, 0, 1300000},         {SUDAIS, 67, 312000, 600000},
-    {ALAFASY, 36, 95000, 1302000},   {HUSARY_W, 1, 0, 50000},
-    {"saad-al-ghamdi-hafs-murattal", 112, 0, 30000},
+    {MUAIQLY, 36, 95000, 700000},    {HUSARY_W, 1, 0, 50000},
+    {MUAIQLY, 112, 0, 30000},
 };
 
 static struct data g_full_data, g_empty_data;
@@ -211,7 +212,7 @@ static void browse(struct ui* u, struct data* d, int px, int tab, size_t focus)
 {
     ui_free(u);
     ui_init(u, d, px, 1);
-    ui_choose_recitation(u, ALAFASY);
+    ui_choose_recitation(u, MUAIQLY);
     ui_data_changed(u);
     u->screen = UI_BROWSE;
     u->service_up = 1;
@@ -224,7 +225,7 @@ static void playing(struct ui* u, int px, int tab, size_t focus)
 {
     browse(u, &g_full_data, px, tab, focus);
     struct qr_status st;
-    fill_status(&st, QR_STATE_PLAYING, ALAFASY, 18, 612000, 1873000);
+    fill_status(&st, QR_STATE_PLAYING, MUAIQLY, 18, 455000, 1393000);
     ui_status(u, &st);
 }
 
@@ -460,7 +461,7 @@ static void scenarios(const char* dir, int px)
 
     playing(&u, px, TAB_RECITERS, 0);
     for(size_t i = u.reciters_favs; i < u.nreciters; i++)
-        if(!strcmp(g_full_data.catalog.list[u.reciters[i]].id, ALAFASY))
+        if(!strcmp(g_full_data.catalog.list[u.reciters[i]].id, MUAIQLY))
             u.focus[TAB_RECITERS] = i;
     SAVE("reciters");
     menu_on(&u, MENU_RIWAYA);
@@ -628,7 +629,7 @@ static void scenarios(const char* dir, int px)
     browse(&u, &g_full_data, px, TAB_SURAHS, 17);
     u.enter_cross = 0;
     struct qr_status st;
-    fill_status(&st, QR_STATE_PLAYING, ALAFASY, 18, 612000, 1873000);
+    fill_status(&st, QR_STATE_PLAYING, MUAIQLY, 18, 455000, 1393000);
     ui_status(&u, &st);
     SAVE("circle_confirms");
 #undef SAVE
