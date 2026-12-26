@@ -329,10 +329,10 @@ int favourites_set_list(const char* text, int on, int64_t now)
 /* Murattal recitations, Hafs, of the whole Quran: the reciters most
    listened to for decades. */
 static const char* const kClassics[] = {
-    "mishary-rashid-alafasy-hafs-murattal",     "abdul-basit-abdul-samad-hafs-murattal",
-    "mahmoud-khalil-al-husary-hafs-murattal",   "mohamed-siddiq-al-minshawi-hafs-murattal",
-    "saad-al-ghamdi-hafs-murattal",             "abdul-rahman-al-sudais-hafs-murattal",
-    "maher-al-muaiqly-hafs-murattal",           "saud-al-shuraim-hafs-murattal",
+    "abdul-basit-abdul-samad-hafs-murattal",    "mahmoud-khalil-al-husary-hafs-murattal",
+    "mohamed-siddiq-al-minshawi-hafs-murattal", "saad-al-ghamdi-hafs-murattal",
+    "abdul-rahman-al-sudais-hafs-murattal",     "maher-al-muaiqly-hafs-murattal",
+    "saud-al-shuraim-hafs-murattal",
 };
 
 int favourites_add_classics(void)

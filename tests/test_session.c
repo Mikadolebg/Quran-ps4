@@ -606,8 +606,8 @@ static void test_favourites(void)
     /* The classic reciters, added after the user's own, each once. */
     CHECK_EQ_INT(put_text(QR_FAV_RECITERS, "test-a\nsaad-al-ghamdi-hafs-murattal\n"), 0);
     favourites_load();
-    CHECK_EQ_INT(favourites_add_classics(), 7);
-    CHECK(text_is(QR_FAV_RECITERS, "test-a\nsaad-al-ghamdi-hafs-murattal\nmishary-rashid-alafasy-hafs-murattal\n"
+    CHECK_EQ_INT(favourites_add_classics(), 6);
+    CHECK(text_is(QR_FAV_RECITERS, "test-a\nsaad-al-ghamdi-hafs-murattal\n"
                                    "abdul-basit-abdul-samad-hafs-murattal\nmahmoud-khalil-al-husary-hafs-murattal\n"
                                    "mohamed-siddiq-al-minshawi-hafs-murattal\nabdul-rahman-al-sudais-hafs-murattal\n"
                                    "maher-al-muaiqly-hafs-murattal\nsaud-al-shuraim-hafs-murattal\n"));
