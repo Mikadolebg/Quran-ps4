@@ -14,7 +14,7 @@ UTF8 = 0x0204
 INT32 = 0x0404
 
 # The version the system shows.
-VERSION = "1.00"
+VERSION = "1.10"
 
 # key: (format, maximum length, value)
 APP = {
